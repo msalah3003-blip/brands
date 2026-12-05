@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Media Empire | لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal-950:#082e2d; --teal-900:#0b3b3a; --teal-800:#0f4c4a; --teal-700:#146560; --teal-500:#2a9d8f; --teal-100:#e0efec; --teal-50:#eef6f4;
+  --gold:#c9a24b; --gold-deep:#a8832f; --gold-soft:#f5ead0;
+  --bg:#f1f4f2; --surface:#ffffff; --surface-2:#f7faf9; --ink:#12302e; --muted:#5f7775; --line:#dbe5e3;
+  --ok:#188a5b; --warn:#b7791f; --bad:#b9442f; --plan:#8aa19e;
+  --shadow:0 1px 2px rgba(8,46,45,.06),0 10px 28px -14px rgba(8,46,45,.22);
+  --sbw:248px; --chatw:420px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0a1716; --surface:#112423; --surface-2:#0e1f1e; --ink:#e6f0ee; --muted:#8fa8a5; --line:#233f3d;
+  --teal-100:#17312f; --teal-50:#10282a; --gold-soft:#34301a; --ok:#3fb985; --warn:#e3b45c; --bad:#ef8b77; --plan:#5b7a77;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    --bg:#0a1716; --surface:#112423; --surface-2:#0e1f1e; --ink:#e6f0ee; --muted:#8fa8a5; --line:#233f3d;
+    --teal-100:#17312f; --teal-50:#10282a; --gold-soft:#34301a; --ok:#3fb985; --warn:#e3b45c; --bad:#ef8b77; --plan:#5b7a77;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:15px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+code{direction:ltr;unicode-bidi:embed;background:var(--teal-100);padding:1px 6px;border-radius:6px;font-size:.85em}
+.ltr{direction:ltr;text-align:left}
+
+.shell{display:grid;grid-template-columns:var(--sbw) 1fr;min-height:100vh}
+.content{min-width:0;transition:padding .25s}
+body.pinned .content{padding-left:var(--chatw)}
+
+/* sidebar */
+.sidebar{background:linear-gradient(180deg,var(--teal-900),var(--teal-950));color:#d9e9e6;padding:20px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:800;font-size:1.05rem;color:#fff}
+.logo i{width:34px;height:34px;border-radius:11px;background:var(--gold);color:var(--teal-950);display:grid;place-items:center;font-style:normal;font-weight:800}
+.nav-h{font-size:.74rem;color:#86aaa5;padding:14px 12px 4px;font-weight:600}
+.nav-b{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:9px 12px;border-radius:12px;color:#cfe3df;font-weight:600;font-size:.93rem;position:relative}
+.nav-b:hover{background:rgba(255,255,255,.07)}
+.nav-b[aria-current="true"]{background:var(--gold);color:var(--teal-950)}
+.nav-b .n{margin-inline-start:auto;background:#1f6b66;color:#fff;border-radius:999px;font-size:.72rem;padding:0 8px;min-width:22px;text-align:center}
+.nav-b[aria-current="true"] .n{background:var(--teal-950)}
+.nav-b .n.hot{background:var(--gold);color:var(--teal-950)}
+.sb-foot{margin-top:auto;padding:14px 10px 0;font-size:.8rem;color:#8fb2ad;border-top:1px solid rgba(255,255,255,.08)}
+.scrim{display:none}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 28px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar h1{font-size:1.25rem;font-weight:800;white-space:nowrap}
+.topbar .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px;color:var(--muted);min-width:230px}
+.search kbd{margin-inline-start:auto;font:inherit;font-size:.72rem;border:1px solid var(--line);border-radius:6px;padding:0 6px;direction:ltr}
+.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);position:relative}
+.ib:hover{border-color:var(--gold)}
+.ib .badge{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--gold);color:var(--teal-950);border-radius:999px;font-size:.68rem;font-weight:700;padding:0 6px;min-width:18px;text-align:center}
+.chip-st{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.82rem;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.dot.on{background:var(--ok)}
+.menu-b{display:none}
+.spin svg{animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(-360deg)}}
+
+main{padding:22px 28px 60px;max-width:1500px}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:10px 16px;margin-bottom:16px;font-weight:600;font-size:.9rem}
+
+/* primitives */
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--teal-800);color:#fff;padding:7px 15px;border-radius:11px;font-weight:600}
+.btn:hover{background:var(--teal-700)}
+.btn.gold{background:var(--gold);color:var(--teal-950)}
+.btn.gold:hover{background:#d6b25f}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold);background:var(--surface)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.sm{padding:3px 11px;font-size:.84rem;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.pad{padding:18px 20px}
+.card h2,.sec-h{font-size:1rem;font-weight:800;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g21{grid-template-columns:2fr 1fr}
+.g2{grid-template-columns:1fr 1fr}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meta{color:var(--muted);font-size:.84rem}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.tag{display:inline-block;font-size:.76rem;font-weight:600;padding:1px 10px;border-radius:999px;background:var(--teal-100);color:var(--teal-800);white-space:nowrap}
+:root[data-theme="dark"] .tag{color:var(--ink)}
+.tag.ok{background:var(--ok);color:#fff}.tag.warn{background:var(--warn);color:#fff}.tag.bad{background:var(--bad);color:#fff}.tag.planned{background:var(--plan);color:#fff}.tag.gold{background:var(--gold);color:var(--teal-950)}
+.bar{height:7px;background:var(--teal-100);border-radius:6px;overflow:hidden;min-width:60px;flex:1}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.bar.ok i{background:var(--ok)}.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+.empty{padding:36px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:54px;height:54px;stroke:var(--gold);fill:none;stroke-width:1.4;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);margin-bottom:4px}
+.list{list-style:none}
+.list li{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.list li:first-child{border-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.86rem;font-weight:600}
+.fchip[aria-pressed="true"]{background:var(--teal-800);color:#fff;border-color:var(--teal-800)}
+.avatar{width:36px;height:36px;border-radius:12px;background:var(--teal-100);color:var(--teal-800);display:grid;place-items:center;font-weight:800;flex:none}
+:root[data-theme="dark"] .avatar{color:var(--gold)}
+
+/* KPI */
+.kpi{padding:16px 18px;display:grid;gap:4px}
+.kpi .ic{width:36px;height:36px;border-radius:12px;background:var(--teal-100);color:var(--teal-800);display:grid;place-items:center;margin-bottom:6px}
+:root[data-theme="dark"] .kpi .ic{color:var(--gold)}
+.kpi .v{font-size:1.7rem;font-weight:800;line-height:1.2}
+.kpi svg.spk{width:100%;height:30px;margin-top:4px}
+svg.spk polyline{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.tile{text-align:right;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 11px;display:grid;gap:6px;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+.tile .t1{display:flex;justify-content:space-between;align-items:center}
+.tile .av{width:28px;height:28px;border-radius:9px;background:var(--teal-100);display:grid;place-items:center;font-weight:800;font-size:.82rem;color:var(--teal-800)}
+:root[data-theme="dark"] .tile .av{color:var(--gold)}
+.tile .nm{font-weight:700;font-size:.86rem;line-height:1.3}
+.tile.planned{opacity:.78}
+.sd{width:10px;height:10px;border-radius:50%;background:var(--plan)}
+.sd.ok{background:var(--ok)}.sd.warn{background:var(--warn)}.sd.bad{background:var(--bad)}
+.tile.pilot{border-color:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 16px;text-align:right;border-top:1px solid var(--line);font-size:.9rem;vertical-align:middle}
+th{color:var(--muted);font-weight:600;background:var(--surface-2);border-top:0;font-size:.82rem}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--teal-50)}
+.tbl-wrap{overflow-x:auto}
+
+/* kanban + calendar */
+.kan{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:8px;align-content:start;min-height:200px}
+.col h3{font-size:.9rem;display:flex;justify-content:space-between;padding:2px 4px}
+.kc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.kc b{font-size:.9rem;line-height:1.4}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:10px;overflow-x:auto}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start;min-height:170px}
+.day.today{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.day h3{font-size:.86rem;display:flex;justify-content:space-between;align-items:center}
+.ev{background:var(--teal-50);border-radius:10px;padding:6px 8px;font-size:.8rem;line-height:1.4}
+.ev b{display:block}
+
+details.int{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+details.int>summary{list-style:none;padding:14px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.int>summary::-webkit-details-marker{display:none}
+details.int .body{padding:0 18px 16px;border-top:1px solid var(--line)}
+details.int ol{margin:10px 18px 12px 0;padding-right:18px}
+details.int li{margin-bottom:5px}
+pre{direction:ltr;text-align:left;background:var(--teal-950);color:#d8ece8;padding:14px;border-radius:14px;overflow:auto;font-size:.8rem}
+
+/* chat */
+.chat{position:fixed;top:0;bottom:0;left:0;width:var(--chatw);max-width:100vw;background:var(--surface);border-inline-end:1px solid var(--line);box-shadow:0 0 40px rgba(0,0,0,.18);display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .25s;z-index:40}
+.chat.open{transform:none}
+.chat header{padding:14px 16px;background:linear-gradient(135deg,var(--teal-800),var(--teal-900));color:#fff;display:flex;align-items:center;gap:10px}
+.chat header .t{flex:1}
+.chat header small{color:#cfe3df}
+.chat header .ib{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff;width:32px;height:32px}
+.agent-roster{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:thin}
+.agent-chip{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font:inherit;font-size:11px;color:var(--muted);background:var(--surface);cursor:pointer}
+.agent-chip.active{border-color:var(--gold);color:var(--ink);background:var(--gold-soft)}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+.m{max-width:90%;padding:9px 13px;border-radius:16px;word-wrap:break-word;position:relative}
+.m.me{background:var(--teal-800);color:#fff;align-self:flex-start;border-end-start-radius:5px;white-space:pre-wrap}
+.m.ai{background:var(--surface);border:1px solid var(--line);align-self:flex-end;border-end-end-radius:5px}
+.m.sys{align-self:center;color:var(--muted);font-size:.82rem;background:none}
+.m .cp{position:absolute;bottom:-9px;inset-inline-end:8px;font-size:.7rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 6px;color:var(--muted);display:none}
+.m.ai:hover .cp{display:block}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--line)}
+.sugg button{background:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:1px 12px;font-size:.82rem}
+.composer{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);align-items:flex-end}
+.composer textarea{flex:1;resize:none;height:44px;max-height:120px}
+
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--surface);color:var(--ink);width:min(660px,94vw);margin:auto;max-height:92vh;overflow:auto;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,25,24,.6);backdrop-filter:blur(3px)}
+dialog h2{margin-bottom:8px}
+dialog label{display:block;margin:11px 0 3px;font-weight:600;font-size:.88rem}
+dialog input,dialog select,dialog textarea{width:100%}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.checks label{font-weight:400;margin:0;display:flex;gap:5px;align-items:center}
+.checks input{width:auto}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.kv div{background:var(--teal-50);border-radius:12px;padding:8px 11px;font-size:.82rem;color:var(--muted)}
+.kv b{display:block;font-size:1.05rem;color:var(--ink)}
+#pal{padding:0;width:min(560px,94vw);margin-top:12vh}
+#pal input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 20px;font-size:1.05rem}
+#pal input:focus-visible{outline:none}
+#pal ul{list-style:none;max-height:50vh;overflow:auto;padding:8px}
+#pal li{padding:9px 12px;border-radius:11px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+#pal li[aria-selected="true"]{background:var(--teal-800);color:#fff}
+#pal li small{opacity:.7}
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:100}
+.toast{background:var(--teal-900);color:#fff;border-radius:12px;padding:9px 18px;box-shadow:var(--shadow);font-weight:600;border:1px solid var(--gold)}
+
+@media (max-width:1180px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g21{grid-template-columns:1fr}
+  body.pinned .content{padding-left:0}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset:0 0 0 auto;width:min(290px,84vw);transform:translateX(100%);transition:transform .25s}
+  .sidebar.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(5,25,24,.55);z-index:25}
+  .menu-b{display:grid}
+  .topbar{padding:10px 14px}
+  .topbar h1{font-size:1.05rem}
+  .search{display:none}
+  .chip-st span.lbl{display:none}
+  main{padding:16px 14px 70px}
+  .g2{grid-template-columns:1fr}
+  .hide-m{display:none}
+  .kv{grid-template-columns:repeat(2,1fr)}
+  .kan{grid-template-columns:repeat(5,230px)}
+  .cal{grid-template-columns:repeat(7,170px)}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><i>AI</i><span>AI Media Empire</span></div>
+    <nav id="nav"></nav>
+    <div class="sb-foot"><div><a href="/ar/" target="_blank" rel="noopener">موقع عالم المعرفة</a> · <a href="/en/" target="_blank" rel="noopener">English</a></div><div id="stamp">لم يتم التحديث بعد</div></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="content">
+    <header class="topbar">
+      <button class="ib menu-b" id="menuB" aria-label="القائمة"></button>
+      <h1 id="title"></h1>
+      <span class="sp"></span>
+      <button class="search" id="searchB" aria-label="بحث"><span id="si"></span><span>ابحث أو نفّذ أمر</span><kbd>Ctrl K</kbd></button>
+      <button class="chip-st" id="connB" title="إعدادات الربط"><span class="dot" id="dot"></span><span class="lbl" id="conn">وضع التجربة</span></button>
+      <button class="ib" id="refresh" aria-label="تحديث"></button>
+      <button class="ib" id="logoutB" title="تسجيل الخروج" aria-label="تسجيل الخروج">خروج</button>
+      <button class="ib" id="themeB" aria-label="الثيم"></button>
+      <button class="ib" id="chatB" aria-label="المساعد"><span id="chi"></span><span class="badge" id="chBadge" style="display:none">!</span></button>
+    </header>
+    <main id="main"></main>
+  </div>
+</div>
+
+<aside class="chat" id="chat" aria-label="محادثة المساعد">
+  <header>
+    <div class="t"><b>المساعد</b><br><small id="chatState">المساعد غير مربوط بعد</small></div>
+    <button class="ib" id="pinB" title="تثبيت بجانب الصفحة" aria-label="تثبيت"></button>
+    <button class="ib" id="clearB" title="مسح المحادثة" aria-label="مسح"></button>
+    <button class="ib" id="chatX" aria-label="إغلاق"></button>
+  </header>
+  <div class="agent-roster" id="agentRoster" aria-label="وكلاء المشروع" dir="rtl"></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="sugg" id="sugg"></div>
+  <div class="composer">
+    <textarea id="input" placeholder="اكتب أمر أو سؤال للمساعد" rows="1"></textarea>
+    <button class="btn gold" id="send">إرسال</button>
+  </div>
+</aside>
+
+<dialog id="pal"><input id="pq" placeholder="ابحث في القنوات والصفحات والأدوات، أو اكتب أمرًا" autocomplete="off"><ul id="pl"></ul></dialog>
+<dialog id="chDlg"><form method="dialog" id="chForm"></form></dialog>
+<dialog id="scDlg"><form method="dialog" id="scForm"></form></dialog>
+<div id="toasts"></div>
+
+<script>
+/* ============ أدوات أساسية ============ */
+const mem={};
+const store={
+  get(k){try{const v=localStorage.getItem(k);return v===null?mem[k]:v}catch(e){return mem[k]}},
+  set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n===null||n===undefined||n===''||Number.isNaN(Number(n)))?'—':Number(n).toLocaleString('ar-EG');
+const byId=(a,id)=>(a||[]).find(x=>x.id===id);
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+const ICONS={
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  tv:'<rect x="2" y="7" width="20" height="14" rx="2.5"/><path d="M17 2l-5 5-5-5"/>',
+  kanban:'<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-6"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z"/>',
+  flow:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5v1.5a3 3 0 003 3h6a3 3 0 003-3V8.5M12 13v2.5"/>',
+  plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/>',
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 004 0"/>',
+  sliders:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
+  chat:'<path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/>',
+  refresh:'<path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  pin:'<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
+
+/* ============ البيانات الافتراضية ============ */
+const SECTORS={eng:'هندسة وطاقة',tech:'تقنية وعلوم',news:'أخبار واقتصاد',faith:'أسرة وقيم',fun:'ترفيه وقصص',life:'حياة وابتكار'};
+const PLATFORMS=['YouTube','TikTok','Facebook','Instagram','X','Reddit','Telegram','Pinterest'];
+const PLATFORM_OPTIONS=[['youtube','YouTube'],['tiktok','TikTok'],['facebook','Facebook'],['instagram','Instagram'],['x','X'],['reddit','Reddit'],['telegram','Telegram'],['pinterest','Pinterest']];
+const STAGES=['فكرة','سكريبت','إنتاج','مراجعة','منشور'];
+const STATUS={ok:'تعمل',warn:'تحتاج متابعة',bad:'متوقفة',planned:'مخططة'};
+const PHASE={live:'منشورة',pilot:'تجريبية',planned:'قادمة'};
+const INT_ST={connected:['مربوط','ok'],configured:['المفتاح مضبوط؛ لم يُختبر','warn'],stale:['الربط موجود لكن الصلاحية منتهية','warn'],pending:['قيد الربط','warn'],none:['غير مربوط','planned']};
+const mk=(id,name,sector,lang,o={})=>({id,name,sector,lang,platforms:['YouTube','TikTok'],status:'planned',phase:'planned',url:'',workflow:'w2',tools:['yt','vid','tg','n8n','gem'],notes:'',subs:null,views7d:null,delta:null,lastPost:'',nextPost:'',videos:null,...o});
+function defaults(){return{
+  channels:[
+    mk('c1','العمارة الخضراء','eng','ar+en',{phase:'pilot'}),
+    mk('c2','الطاقة المتجددة','eng','ar+en',{phase:'pilot'}),
+    mk('c3','المساحة والمسح','eng','ar',{notes:'مرتبطة بدليل أجهزة المساحة وخطة فيديو يومي'}),
+    mk('c4','التصميم المعماري','eng','ar'),
+    mk('c5','تقنية وذكاء اصطناعي','tech','ar+en',{phase:'pilot'}),
+    mk('c6','علوم مبسطة','tech','ar'),
+    mk('c7','الرياضيات','tech','ar'),
+    mk('c8','البرمجة والأتمتة','tech','ar'),
+    mk('c9','أخبار كرة القدم','news','ar',{notes:'عربي فقط'}),
+    mk('c10','أخبار الاقتصاد','news','ar'),
+    mk('c11','أخبار التقنية','news','ar'),
+    mk('c12','الملخص الإخباري اليومي','news','ar'),
+    mk('c13','أسرة وتربية','faith','ar'),
+    mk('c14','قيم وسلوك','faith','ar'),
+    mk('c15','قصص ملهمة','faith','ar'),
+    mk('c16','مهارات للأطفال','faith','ar'),
+    mk('c17','Tiny Animal Adventures','fun','en+ar',{status:'ok',phase:'live',workflow:'w1',tools:['yt','win','vid','tg','n8n','gem','lore'],notes:'قصص حيوانات بالذكاء الاصطناعي (لولو وماكس). مربوطة بـ Windsor.'}),
+    mk('c18','قصص القطط','fun','ar',{workflow:'w1',tools:['yt','vid','tg','n8n','gem','lore'],notes:'شخصيات برق ومشمش'}),
+    mk('c19','قصص الأطفال المصورة','fun','ar',{workflow:'w1',tools:['yt','vid','tg','n8n','gem','lore']}),
+    mk('c20','ألغاز وتسلية','fun','ar'),
+    mk('c21','إنتاجية وتنظيم','life','ar'),
+    mk('c22','ابتكارات يومية','life','ar'),
+    mk('c23','سفر واستكشاف','life','ar'),
+    mk('c24','صحة ونمط حياة','life','ar')
+  ],
+  workflows:[
+    {id:'w1',name:'01 - Generate Story JSON',type:'توليد',schedule:'يدوي',status:'ok',last:'',desc:'Manual Trigger ثم Gemini لتوليد قصة من 6 مشاهد بصيغة JSON'},
+    {id:'w2',name:'النشر اليومي (YouTube + TikTok)',type:'نشر',schedule:'يوميًا في وقت ثابت',status:'planned',last:'',desc:'فيديو طويل 5 دقائق + 2 Shorts يوميًا لكل قناة، مع موافقة تيليجرام'},
+    {id:'w3',name:'تحليل الترندات وتحسين البرومبت',type:'ترندات',schedule:'كل 6 ساعات',status:'planned',last:'',desc:'يسحب الترندات من vidIQ ويحدّث مكتبة الأفكار والبرومبتات'},
+    {id:'w4',name:'الرد التلقائي على التعليقات والرسائل',type:'تفاعل',schedule:'كل 15 دقيقة',status:'planned',last:'',desc:'يقترح أو يرسل ردودًا حسب القناة واللغة'},
+    {id:'w5',name:'تحسين العناوين والأوصاف والوسوم تلقائيًا',type:'تحسين',schedule:'يوميًا',status:'planned',last:'',desc:'يراجع أداء الفيديوهات ويعدّل العنوان والوصف والوسوم'},
+    {id:'w6',name:'تجميع التحليلات من كل المنصات',type:'تحليلات',schedule:'كل ساعة',status:'planned',last:'',desc:'YouTube Analytics وvidIQ وWindsor ثم تخزين في جدول واحد يغذي هذا الموقع'},
+    {id:'w7',name:'موافقة تيليجرام قبل النشر',type:'موافقة',schedule:'عند كل فيديو',status:'planned',last:'',desc:'يرسل المعاينة لتيليجرام وينتظر موافقتك'},
+    {id:'w8',name:'فحص الصحة والصيانة',type:'صيانة',schedule:'كل 10 دقائق',status:'planned',last:'',desc:'يفحص فشل التنفيذات وانتهاء التوكنات ويرسل تنبيهًا'}
+  ],
+  integrations:[
+    {id:'yt',name:'YouTube Data + Analytics API',cat:'القنوات',status:'none',purpose:'نشر الفيديوهات وتعديل العناوين والأوصاف وقراءة الإحصائيات',n8n:'YouTube node + credential: YouTube OAuth2 API',
+     steps:['افتح Google Cloud Console وأنشئ مشروعًا.','فعّل YouTube Data API v3 وYouTube Analytics API.','اعمل OAuth consent screen ثم OAuth client من نوع Web، وضع فيه عنوان الـ Redirect الذي يعرضه n8n عند إنشاء الـ credential.','في n8n أنشئ credential باسم YouTube OAuth2 API وسجّل الدخول بحساب Google المالك للقناة، واختر القناة (Brand Account) عند الطلب.','كرر الخطوة لكل حساب أو قناة منفصلة، وسمّ كل credential باسم القناة.','الحصة اليومية للـ API محدودة، فوزّع الطلبات ولا تسحب الإحصائيات أكثر من اللازم.']},
+    {id:'vid',name:'vidIQ',cat:'التحليل',status:'none',purpose:'أبحاث الكلمات المفتاحية والترندات والـ outliers وتقييم العناوين والصور المصغرة وتحليل المنافسين',n8n:'MCP Client node أو HTTP Request',
+     steps:['vidIQ يوفر MCP server على العنوان https://mcp.vidiq.com/mcp ويمكن ربطه من Connectors في Claude بحسابك.','في n8n استخدم عقدة MCP Client واكتب نفس العنوان، ثم أكمل المصادقة حسب ما يطلبه vidIQ لحسابك.','اربط قنواتك بحساب vidIQ أولًا لتظهر التحليلات الخاصة بها.','استخدمه في workflow الترندات (كل 6 ساعات) وفي تقييم العنوان قبل النشر.','راجع الأرصدة وحدود الاستخدام من حسابك في vidIQ.']},
+    {id:'win',name:'Windsor.ai',cat:'التحليل',status:'connected',purpose:'تجميع إحصائيات YouTube وغيرها في مكان واحد (مربوط حاليًا مع Claude)',n8n:'HTTP Request node',
+     steps:['قناة Tiny Animal Adventures مربوطة بالفعل عبر Windsor في Claude.','للاستخدام داخل n8n: خذ مفتاح الـ API من لوحة Windsor.ai واستدعِ Windsor عبر HTTP Request، أو اجعل Claude هو من يسحب التقارير ويخزنها.','أضف باقي الحسابات من لوحة Windsor نفسها.']},
+    {id:'tg',name:'Telegram Bot',cat:'التشغيل',status:'none',purpose:'الموافقة على النشر والتنبيهات',n8n:'Telegram Trigger + Telegram node',
+     steps:['كلّم @BotFather في تيليجرام واعمل بوت جديد وانسخ الـ Token.','في n8n أنشئ credential من نوع Telegram API والصق الـ Token.','ابعت رسالة للبوت واحصل على chat id الخاص بك عبر Telegram Trigger.','اربط workflow الموافقة: معاينة الفيديو مع زرين (انشر / ارفض).']},
+    {id:'tt',name:'TikTok Content Posting API',cat:'القنوات',status:'none',purpose:'نشر الفيديوهات القصيرة',n8n:'HTTP Request (OAuth2)',
+     steps:['سجّل في TikTok for Developers وأنشئ تطبيقًا واطلب Content Posting API.','أضف الحساب ومفاتيح التطبيق والتوكن من مركز التكاملات؛ تحفظ الأسرار مشفرة على الخادم.','اختبر الاتصال وأسند الحساب للقناة. قد تتطلب أهلية النشر العام موافقة TikTok، وقد يرسل التطبيق غير المعتمد الفيديو إلى صندوق الوارد لإكمال النشر يدويًا.']},
+    {id:'meta',name:'Meta Graph API (Facebook + Instagram)',cat:'القنوات',status:'none',purpose:'النشر والتعليقات على صفحات فيسبوك وحسابات إنستجرام',n8n:'Facebook Graph API node',
+     steps:['أنشئ تطبيقًا في Meta for Developers.','حوّل حساب إنستجرام إلى Professional واربطه بصفحة فيسبوك.','اطلب الصلاحيات المطلوبة للصفحة وللنشر، واحصل على Page access token طويل المدى.','أضف الحساب ومعرّفاته وتوكناته من مركز التكاملات واختبر الاتصال، ثم أسنده للقناة بموافقة بشرية.']},
+    {id:'x',name:'X (Twitter) API',cat:'القنوات',status:'none',purpose:'نشر التغريدات والخيوط',n8n:'X node (OAuth2)',
+     steps:['أنشئ حساب مطور وتطبيقًا في developer.x.com.','فعّل OAuth 2.0 وصلاحية الكتابة.','قد تحتاج خطة مدفوعة حسب عدد المنشورات، راجع الحدود الحالية.','أضف credential في n8n.']},
+    {id:'rd',name:'Reddit API',cat:'القنوات',status:'none',purpose:'النشر والمتابعة في المجتمعات',n8n:'Reddit node',
+     steps:['من reddit.com/prefs/apps أنشئ تطبيقًا من نوع web app أو script.','انسخ client id وsecret.','أضف credential Reddit OAuth2 في n8n.','التزم بقواعد كل مجتمع لتجنب الحظر.']},
+    {id:'pin',name:'Pinterest API',cat:'القنوات',status:'none',purpose:'نشر Pins',n8n:'HTTP Request (OAuth2)',
+     steps:['أنشئ تطبيقًا في Pinterest Developers وفعّل API v5.','اضبط OAuth2 بصلاحيات pins:write وboards:read.','أضف credential في n8n.']},
+    {id:'gem',name:'Google Gemini API',cat:'الذكاء الاصطناعي',status:'connected',purpose:'توليد القصص والعناوين والأوصاف والردود',n8n:'Google Gemini node (مضبوط)',
+     steps:['المفتاح من Google AI Studio محفوظ بالفعل كـ credential في n8n.','احرص على إعداد حد للاستهلاك وتنبيه عند الاقتراب منه.']},
+    {id:'lore',name:'loremotion',cat:'الذكاء الاصطناعي',status:'connected',purpose:'توليد فيديوهات القصص من المشاهد',n8n:'HTTP Request أو يدوي',
+     steps:['تستخدمه الآن لتوليد فيديوهات القصص من 6 أجزاء.','لو توفر API لحسابك اربطه بـ HTTP Request، وإلا اجعل الخطوة يدوية داخل الـ workflow مع إشعار تيليجرام.']},
+    {id:'n8n',name:'n8n (Docker على جهازك)',cat:'التشغيل',status:'connected',purpose:'تشغيل كل الـ workflows',n8n:'—',
+     steps:['n8n يعمل محليًا عبر Docker.','لتتصل به هذه الصفحة من الإنترنت استخدم Cloudflare Tunnel أو Tailscale بدل فتح المنافذ مباشرة.','فعّل HTTPS وحماية الـ Webhooks بمفتاح Bearer، وفعّل CORS لنطاق الموقع فقط.','خذ نسخة احتياطية من مجلد بيانات n8n بانتظام.']},
+    {id:'ff',name:'FFmpeg',cat:'التشغيل',status:'none',purpose:'تجميع الفيديو والصوت والترجمة وتقطيع الـ Shorts',n8n:'Execute Command node',
+     steps:['ثبّت FFmpeg داخل حاوية n8n أو استخدم صورة مخصصة تحتويه.','استخدم عقدة Execute Command لتجميع المشاهد والموسيقى.','المعالجة الثقيلة بطيئة على الأجهزة المتواضعة، فوزّع المهام الثقيلة على أوقات متفرقة.']},
+    {id:'gs',name:'Google Sheets / Drive',cat:'الداتا',status:'none',purpose:'سجل القنوات والنشر والتحليلات كمصدر واحد لهذه الصفحة',n8n:'Google Sheets node',
+     steps:['أنشئ ملف Sheets فيه تبويبات: channels وworkflows وposts وanalytics وtrends وmessages.','اربطه بـ credential Google Sheets في n8n.','اجعل workflow GET /dashboard يقرأ التبويبات ويرجعها JSON لهذه الصفحة.']}
+  ],
+  datasets:[
+    {name:'سجل القنوات (24)',where:'Google Sheet - تبويب channels',holds:'الاسم والمنصات والقطاع واللغة والرابط والحالة والـ workflow المسؤول',by:'يدويًا + هذه الصفحة',used:'هذه الصفحة وكل الـ workflows'},
+    {name:'القصص والسكريبتات',where:'JSON في n8n / تبويب scripts',holds:'مشاهد القصة (6 مشاهد) والشخصيات والعنوان والوصف',by:'01 - Generate Story JSON',used:'التوليد والنشر'},
+    {name:'مكتبة البرومبتات',where:'تبويب prompts',holds:'برومبتات الصور والصوت والعناوين لكل قطاع ولغة',by:'تحسين البرومبت',used:'التوليد'},
+    {name:'الفيديوهات المنتجة',where:'مجلد على الجهاز / Google Drive',holds:'ملفات الفيديو والصوت والصور المصغرة',by:'loremotion + FFmpeg',used:'النشر'},
+    {name:'سجل النشر والجدولة',where:'تبويب posts',holds:'كل فيديو: القناة والمنصة والرابط والوقت والحالة',by:'النشر اليومي',used:'جدول النشر والتحليلات'},
+    {name:'خط الإنتاج',where:'تبويب pipeline',holds:'كل فكرة ومرحلتها (فكرة، سكريبت، إنتاج، مراجعة، منشور)',by:'هذه الصفحة + الـ workflows',used:'خط الإنتاج'},
+    {name:'تحليلات الأداء',where:'تبويب analytics',holds:'المشاهدات والمشتركون ومدة المشاهدة لكل قناة يوميًا',by:'تجميع التحليلات',used:'صفحة التحليلات وتحسين العناوين'},
+    {name:'الترندات والكلمات المفتاحية',where:'تبويب trends',holds:'الموضوعات الصاعدة ودرجة كل منها وقطاعها',by:'تحليل الترندات (vidIQ)',used:'اختيار الأفكار'},
+    {name:'الرسائل والتعليقات',where:'تبويب messages',holds:'الرسائل الواردة والردود المقترحة وحالة الرد',by:'الرد التلقائي',used:'صفحة الرسائل'},
+    {name:'الأسرار والتوكنات',where:'n8n Credentials',holds:'مفاتيح API وتوكنات OAuth لكل منصة',by:'يدويًا',used:'كل الـ workflows (لا تُعرض في هذه الصفحة)'}
+  ],
+  pipeline:[],archivedPipeline:[],posts:[],videos:[]
+}}
+
+/* ============ الحالة ============ */
+let S=Object.assign(defaults(),{approvals:[],scheduleCandidates:[],events:[],quotas:[],analytics:null,messages:[],trends:[],agents:[],agentTasks:[],agentAiReady:false,canManageAgents:false,platformConnections:{},integrationCenter:{providers:[],connections:[],channels:[],canManage:false}});
+const save=()=>{};
+const cfg={every:60};
+let view='overview',live=false,timer=null,loading=false,previewOn=false,weekOff=0,range=14;
+const filter={q:'',sector:'',status:''};
+let chatLog=[];try{chatLog=JSON.parse(store.get('chatlog')||'[]')}catch(e){}
+
+/* ============ وضع المعاينة (بيانات تجريبية للشكل فقط) ============ */
+function seeded(s){return()=>(s=(s*1664525+1013904223)%4294967296)/4294967296}
+function buildPreview(base){
+  const P=JSON.parse(JSON.stringify(base)),r=seeded(11),now=new Date();
+  P.channels.forEach((c,i)=>{
+    if(i<10)c.phase='live';else if(i<14)c.phase='pilot';else c.phase='planned';
+    if(c.phase==='planned')return;
+    c.status=i===3?'warn':i===6?'bad':'ok';
+    c.subs=Math.round(300+r()*9000);c.views7d=Math.round(c.subs*(2+r()*6));
+    c.delta=Math.round((r()*24-6)*10)/10;c.videos=Math.round(10+r()*80);
+    c.lastPost='منذ '+Math.ceil(r()*20)+' ساعة';
+  });
+  const act=P.channels.filter(c=>c.phase!=='planned');
+  const titles=['5 أسرار عن العمارة الخضراء','كيف تعمل الألواح الشمسية؟','مغامرة لولو في الغابة','قصة ماكس والكنز','أفضل أدوات الذكاء الاصطناعي هذا الأسبوع','ملخص أخبار اليوم','كيف تقيس الأرض بالتوتال ستيشن','أفكار بسيطة لحياة منظمة','حل ألغاز سريعة','قيم جميلة للأطفال'];
+  P.posts=[];
+  for(let d=-1;d<8;d++){const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d);
+    for(let k=0;k<2;k++){const c=act[Math.floor(r()*act.length)];const h=9+Math.floor(r()*12);
+      P.posts.push({id:'pp'+d+k,channel:c.id,title:titles[Math.floor(r()*titles.length)],platform:c.platforms[0],at:dkey(day)+'T'+String(h).padStart(2,'0')+':00',status:d<0?'published':'scheduled'})}}
+  P.approvals=[0,1,2].map(i=>({id:'ap'+i,channel:act[i].id,title:titles[i+2],platform:'YouTube',created:'منذ '+(i+1)+' ساعة'}));
+  P.pipeline=titles.slice(0,10).map((t,i)=>({id:'pl'+i,channel:act[i%act.length].id,title:t,stage:i%5}));
+  P.events=[
+    {time:'منذ 5 دقائق',level:'ok',text:'تم نشر فيديو بنجاح على YouTube',source:'النشر اليومي'},
+    {time:'منذ 40 دقيقة',level:'warn',text:'تحليل الترندات تأخر عن موعده',source:'تحليل الترندات'},
+    {time:'منذ ساعة',level:'bad',text:'فشل الرد التلقائي: انتهت صلاحية التوكن',source:'الرد التلقائي'},
+    {time:'منذ 3 ساعات',level:'ok',text:'تم توليد قصة جديدة من 6 مشاهد',source:'01 - Generate Story JSON'},
+    {time:'أمس',level:'warn',text:'استهلاك حصة YouTube وصل إلى 85%',source:'فحص الصحة'}
+  ];
+  P.quotas=[{name:'YouTube API (وحدات يوميًا)',used:8500,limit:10000},{name:'Gemini (طلبات يوميًا)',used:620,limit:1500},{name:'vidIQ (رصيد)',used:340,limit:1000},{name:'TikTok (منشورات اليوم)',used:9,limit:20}];
+  const n=30;let tot=new Array(n).fill(0),by={};
+  act.forEach(c=>{let v=c.views7d/7,arr=[];for(let i=0;i<n;i++){v=Math.max(10,v*(0.93+r()*0.16));arr.push(Math.round(v))}by[c.id]=arr;arr.forEach((x,i)=>tot[i]+=x)});
+  const labels=[];for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);labels.push(d.getDate()+'/'+(d.getMonth()+1))}
+  P.analytics={labels,total:tot,byChannel:by};
+  P.messages=[{from:'متابع',platform:'YouTube',channel:'Tiny Animal Adventures',text:'قصة جميلة جدًا، ممكن جزء ثاني عن ماكس؟',time:'منذ 12 دقيقة',replied:false},{from:'متابع',platform:'TikTok',channel:'الطاقة المتجددة',text:'ما نوع الألواح المستخدمة في الفيديو؟',time:'منذ ساعة',replied:false},{from:'متابع',platform:'Telegram',channel:'تقنية وذكاء اصطناعي',text:'شكرًا على الشرح، مفيد',time:'منذ 3 ساعات',replied:true}];
+  P.trends=[{topic:'العمارة الخضراء في المدن الجديدة',platform:'YouTube',score:86,sector:'هندسة وطاقة'},{topic:'أدوات الذكاء الاصطناعي لتوليد الفيديو',platform:'TikTok',score:79,sector:'تقنية'},{topic:'قصص الحيوانات القصيرة للأطفال',platform:'YouTube',score:71,sector:'ترفيه وقصص'},{topic:'ألواح شمسية منزلية',platform:'Facebook',score:58,sector:'طاقة'}];
+  P.workflows.forEach(w=>{w.status='ok';w.last='اليوم';});
+  const wf=id=>byId(P.workflows,id);wf('w3').status='warn';wf('w3').last='تأخر 40 دقيقة';wf('w4').status='bad';wf('w4').last='فشل: انتهت صلاحية التوكن';
+  return P;
+}
+const D=()=>previewOn?buildPreview(S):S;
+
+/* ============ المنطق المشتق ============ */
+function readiness(c){const t=c.tools||[];if(!t.length)return 100;return Math.round(t.filter(id=>{const i=byId(S.integrations,id);return i&&i.status==='connected'}).length/t.length*100)}
+function health(c,d){
+  if(c.phase==='planned')return null;let s=100;
+  if(c.status==='bad')s-=50;if(c.status==='warn')s-=25;
+  const w=byId(d.workflows,c.workflow);if(w&&w.status==='bad')s-=20;if(w&&w.status==='warn')s-=10;
+  s-=Math.round((100-readiness(c))*0.2);return Math.max(0,s);
+}
+const hcls=h=>h===null?'planned':h>=80?'ok':h>=55?'warn':'bad';
+function priorities(d){
+  const need={};
+  d.channels.filter(c=>c.phase!=='planned').forEach(c=>(c.tools||[]).forEach(t=>{const i=byId(S.integrations,t);if(i&&i.status!=='connected')need[t]=(need[t]||0)+1}));
+  return Object.entries(need).sort((a,b)=>b[1]-a[1]).map(([id,n])=>({i:byId(S.integrations,id),n}));
+}
+function alerts(d){
+  const a=[];
+  d.channels.filter(c=>c.phase!=='planned'&&(c.status==='bad'||c.status==='warn')).forEach(c=>a.push({lv:c.status,t:`قناة ${c.name}: ${STATUS[c.status]}`,go:['open',c.id]}));
+  d.workflows.filter(w=>w.status==='bad'||w.status==='warn').forEach(w=>a.push({lv:w.status,t:`${w.name}: ${w.last||STATUS[w.status]}`,go:['view','workflows']}));
+  if((d.approvals||[]).length)a.push({lv:'warn',t:`${d.approvals.length} فيديو ينتظر موافقتك`,go:['view','approvals']});
+  (d.quotas||[]).filter(q=>q.limit&&q.used/q.limit>=0.85).forEach(q=>a.push({lv:'warn',t:`حصة ${q.name} وصلت ${Math.round(q.used/q.limit*100)}%`,go:['view','overview']}));
+  const now=Date.now();
+  if((d.posts||[]).length)d.channels.filter(c=>c.phase==='live').forEach(c=>{if(!d.posts.some(p=>p.channel===c.id&&new Date(p.at).getTime()>now))a.push({lv:'warn',t:`${c.name}: لا يوجد منشور مجدول قادم`,go:['view','calendar']})});
+  return a;
+}
+function pendingCounts(d){return{approvals:(d.approvals||[]).length,inbox:(d.messages||[]).filter(m=>!m.replied).length,activity:alerts(d).filter(x=>x.lv==='bad').length}}
+
+/* ============ API ============ */
+function csrfCookie(){const m=document.cookie.match(/(?:^|; )empire_csrf=([^;]+)/);return m?decodeURIComponent(m[1]):''}
+function api(path,opts={}){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),path==='/publish'?7200000:path==='/schedule'?120000:30000);
+  const method=(opts.method||'GET').toUpperCase();
+  const headers={'Content-Type':'application/json',...(opts.headers||{})};
+  if(!['GET','HEAD','OPTIONS'].includes(method))headers['X-CSRF-Token']=csrfCookie();
+  return fetch('/api'+path,{...opts,method,headers,credentials:'same-origin',signal:ctl.signal})
+    .then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401&&!path.startsWith('/auth/')){location.replace('/login/?next='+encodeURIComponent(location.pathname));throw new Error('انتهت الجلسة')}if(!r.ok)throw new Error(j.detail||('HTTP '+r.status));return j})
+    .finally(()=>clearTimeout(t));
+}
+const post=(p,b)=>api(p,{method:'POST',body:JSON.stringify(b)}).then(()=>loadData(true)).catch(e=>{toast('لم يتم الحفظ: '+e.message);throw e});
+function setConn(on){live=on;$('#dot').classList.toggle('on',on);$('#conn').textContent=on?'متصل بالـBackend':'تعذر الاتصال بالـBackend';$('#chatState').textContent=on?'مدير المشروع · الوكلاء المحليون متاحون':'تعذر الاتصال بمساعد AI'}
+async function loadData(silent){
+  loading=true;$('#refresh').classList.add('spin');
+  try{
+    const d=await api('/dashboard');
+    try{S.integrationCenter=await api('/integrations/center')}catch(_){S.integrationCenter={providers:[],connections:[],channels:[],canManage:false}}
+    ['channels','workflows','integrations','datasets','pipeline','archivedPipeline','posts','videos','approvals','scheduleCandidates','events','quotas','messages','trends','agents','agentTasks'].forEach(k=>{if(Array.isArray(d[k]))S[k]=d[k]});S.agentAiReady=!!d.agentAiReady;S.canManageAgents=!!d.canManageAgents;if(d.platformConnections&&typeof d.platformConnections==='object')S.platformConnections=d.platformConnections;
+    showAgentRoster(S.agents);
+    if(d.analytics)S.analytics=d.analytics;
+    previewOn=false;setConn(true);
+    $('#stamp').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
+  }catch(e){S.channels=[];S.workflows=[];S.integrations=[];S.datasets=[];S.pipeline=[];S.posts=[];S.approvals=[];S.events=[];S.quotas=[];S.messages=[];S.trends=[];S.analytics=null;setConn(false);if(!silent)toast('تعذر جلب البيانات: '+e.message)}
+  loading=false;$('#refresh').classList.remove('spin');render();
+}
+function schedule(){clearInterval(timer);timer=setInterval(()=>loadData(true),Math.max(30,cfg.every)*1000)}
+
+/* ============ الواجهة العامة ============ */
+const NAV=[
+    ['التشغيل',[['overview','لوحة التحكم','grid'],['channels','القنوات','tv'],['pipeline','خط الإنتاج','kanban'],['library','مكتبة الفيديو','tv'],['calendar','جدول النشر','cal'],['approvals','الموافقات','check']]],
+ ['الذكاء',[['agents','فريق الوكلاء','chat'],['analytics','التحليلات','chart'],['trends','الترندات','trend'],['inbox','الرسائل','inbox']]],
+ ['النظام',[['workflows','الـ Workflows','flow'],['integrations','الربط والأدوات','plug'],['data','الداتا','db'],['activity','السجل والتنبيهات','bell'],['settings','الإعدادات','sliders']]]
+];
+const TITLES=Object.fromEntries(NAV.flatMap(g=>g[1]).map(x=>[x[0],x[1]]));
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3600)}
+function go(v){view=v;$('#sidebar').classList.remove('open');$('#scrim').classList.remove('show');render();window.scrollTo(0,0)}
+function renderNav(d){
+  const pc=pendingCounts(d),cnt={channels:d.channels.length,workflows:d.workflows.length,integrations:d.integrations.length,approvals:pc.approvals,inbox:pc.inbox,activity:pc.activity};
+  $('#nav').innerHTML=NAV.map(([h,items])=>`<div class="nav-h">${h}</div>`+items.map(([k,l,i])=>`<button class="nav-b" data-a="go" data-p="${k}" aria-current="${k===view}">${ic(i)}<span>${l}</span>${cnt[k]?`<span class="n ${(k==='approvals'||k==='activity'||k==='inbox')?'hot':''}">${fmt(cnt[k])}</span>`:''}</button>`).join('')).join('');
+  const tot=pc.approvals+pc.inbox+pc.activity;const b=$('#chBadge');b.style.display='none';
+}
+function render(){
+  const d=D();renderNav(d);
+  $('#title').textContent=TITLES[view];
+  const ban=previewOn?`<div class="banner"><span>أنت تشاهد بيانات تجريبية لمعاينة الشكل فقط، وليست بياناتك.</span><button class="btn gold sm" data-a="preview">إيقاف المعاينة</button></div>`:'';
+  $('#main').innerHTML=ban+({overview,channels,pipeline,library,calendar,approvals,analytics,trends,inbox,agents,workflows,integrations,data,activity,settings}[view])(d);
+  renderSugg();
+}
+function empty(icon,title,txt,btn){return `<div class="empty"><svg viewBox="0 0 24 24">${ICONS[icon]||ICONS.grid}</svg><b>${title}</b><div>${txt}</div>${btn||''}</div>`}
+const previewBtn='<div style="margin-top:12px"><button class="btn ghost sm" data-a="preview">معاينة الشكل ببيانات تجريبية</button></div>';
+const tag=(s,l)=>`<span class="tag ${esc(s)}">${esc(l||STATUS[s]||s)}</span>`;
+function spark(a){if(!a||a.length<2)return '';const mx=Math.max(...a),mn=Math.min(...a),r=(mx-mn)||1;return `<svg class="spk" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${a.map((v,i)=>(i/(a.length-1)*98+1)+','+(27-((v-mn)/r)*24)).join(' ')}"/></svg>`}
+function lineChart(vals,labels){
+  const W=640,H=230,p={l:10,r:46,t:12,b:26},n=vals.length,mx=Math.max(...vals,1);
+  const x=i=>W-p.r-(n===1?0:i/(n-1))*(W-p.l-p.r),y=v=>p.t+(1-v/mx)*(H-p.t-p.b);
+  let g='';for(let k=0;k<=4;k++){const yy=p.t+k/4*(H-p.t-p.b);g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${W-4}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(Math.round(mx*(1-k/4)))}</text>`}
+  const step=Math.max(1,Math.ceil(n/7));let xl='';for(let i=0;i<n;i+=step)xl+=`<text x="${x(n-1-i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(labels[n-1-i]||'')}</text>`;
+  const pts=vals.map((v,i)=>`${x(n-1-i)},${y(v)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;direction:ltr"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>${g}${xl}<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="url(#gA)"/><polyline points="${pts}" fill="none" stroke="var(--gold-deep)" stroke-width="2.5" stroke-linejoin="round"/>${vals.map((v,i)=>`<circle cx="${x(n-1-i)}" cy="${y(v)}" r="3" fill="var(--gold-deep)"><title>${esc(labels[n-1-i])}: ${fmt(v)}</title></circle>`).join('')}</svg>`;
+}
+
+/* ============ الصفحات ============ */
+function overview(d){
+  const act=d.channels.filter(c=>c.phase!=='planned');
+  const views=act.reduce((s,c)=>s+(Number(c.views7d)||0),0),hasM=act.some(c=>c.views7d!==null);
+  const wok=d.workflows.filter(w=>w.status==='ok').length;
+  const an=d.analytics&&d.analytics.total?d.analytics.total.slice(-14):null;
+  const kpi=(i,l,v,s,sp)=>`<div class="card kpi"><div class="ic">${ic(i)}</div><div class="meta">${l}</div><div class="v">${v}</div><div class="meta">${s}</div>${sp||''}</div>`;
+  const al=alerts(d).slice(0,6),pr=priorities(d).slice(0,5);
+  return `<div class="grid" style="gap:18px">
+  <div class="grid g4">
+    ${kpi('tv','قنوات نشطة',fmt(act.length)+' <span class="meta">من '+fmt(d.channels.length)+'</span>',`${fmt(d.channels.filter(c=>c.phase==='live').length)} منشورة، ${fmt(d.channels.filter(c=>c.phase==='pilot').length)} تجريبية`)}
+    ${kpi('eye','مشاهدات 7 أيام',hasM?fmt(views):'—',hasM?'مجموع القنوات النشطة':'من قاعدة البيانات',spark(an))}
+    ${kpi('check','بانتظار موافقتك',fmt((d.approvals||[]).length),'فيديوهات قبل النشر')}
+    ${kpi('flow','workflows سليمة',fmt(wok)+' <span class="meta">من '+fmt(d.workflows.length)+'</span>',`${fmt(d.workflows.filter(w=>w.status==='planned').length)} مخططة لم تُبنَ بعد`)}
+  </div>
+  <div class="grid g21">
+    <div class="card pad"><h2>لوحة الـ ${fmt(d.channels.length)} قناة <button class="btn ghost sm" data-a="go" data-p="channels">كل القنوات</button></h2>
+      <div class="board">${d.channels.map(c=>`<button class="tile ${c.status} ${c.phase}" data-a="open" data-p="${esc(c.id)}"><div class="t1"><span class="av">${esc(c.name.trim().charAt(0))}</span><span class="sd ${c.status}" title="${esc(STATUS[c.status])}"></span></div><div class="nm">${esc(c.name)}</div><div class="bar ${hcls(health(c,d))}" title="الجاهزية ${readiness(c)}%"><i style="width:${readiness(c)}%"></i></div><div class="meta">${esc(PHASE[c.phase])} - جاهزية ${fmt(readiness(c))}%</div></button>`).join('')}</div>
+      <div class="legend"><span><i class="sd ok"></i>تعمل</span><span><i class="sd warn"></i>تحتاج متابعة</span><span><i class="sd bad"></i>متوقفة</span><span><i class="sd"></i>مخططة</span><span>الإطار الذهبي = ضمن التجربة الأولى</span></div>
+    </div>
+    <div class="card pad"><h2>أولويات الإطلاق</h2>
+      ${pr.length?`<ul class="list" style="margin:0 -20px">${pr.map(x=>`<li><div><b>اربط ${esc(x.i.name)}</b><div class="meta">تحتاجه ${fmt(x.n)} قنوات نشطة</div></div><button class="btn gold sm" data-a="int" data-p="${esc(x.i.id)}">كيف؟</button></li>`).join('')}</ul>`:'<div class="meta">كل الأدوات المطلوبة للقنوات النشطة مربوطة.</div>'}
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="pad" style="padding-bottom:6px"><h2>تنبيهات</h2></div>${al.length?`<ul class="list">${al.map(a=>`<li><div style="display:flex;gap:10px;align-items:center"><span class="sd ${a.lv}"></span><span>${esc(a.t)}</span></div><button class="btn ghost sm" data-a="${a.go[0]}" data-p="${esc(a.go[1])}">فتح</button></li>`).join('')}</ul>`:empty('check','لا توجد تنبيهات','كل شيء يعمل كما ينبغي.')}</div>
+    <div class="card"><div class="pad" style="padding-bottom:6px"><h2>الحصص والاستهلاك</h2></div>${quotasHtml(d)}</div>
+  </div></div>`;
+}
+function quotasHtml(d){
+  if(!(d.quotas||[]).length)return empty('zap','لا توجد بيانات حصص','بيانات الحصص لم يتم ربطها بعد.',previewBtn);
+  return `<ul class="list">${d.quotas.map(q=>{const p=q.limit?Math.round(q.used/q.limit*100):0;return `<li style="display:grid;gap:6px"><div class="row" style="justify-content:space-between"><b>${esc(q.name)}</b><span class="meta">${fmt(q.used)} / ${fmt(q.limit)}</span></div><div class="bar ${p>=85?'bad':p>=65?'warn':'ok'}"><i style="width:${Math.min(100,p)}%"></i></div></li>`}).join('')}</ul>`;
+}
+function channels(d){
+  const f=filter;
+  const rows=d.channels.filter(c=>(!f.q||(c.name+' '+c.notes).toLowerCase().includes(f.q.toLowerCase()))&&(!f.sector||c.sector===f.sector)&&(!f.status||c.status===f.status));
+  return `<div class="row" style="margin-bottom:14px;justify-content:space-between">
+    <div class="row"><input id="fq" placeholder="بحث بالاسم" value="${esc(f.q)}"><select id="ft"><option value="">كل الحالات</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${f.status===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <button class="btn gold" data-a="addch">${ic('plus')} إضافة قناة</button></div>
+  <div class="chips" style="margin-bottom:14px"><button class="fchip" aria-pressed="${!f.sector}" data-a="sector" data-p="">الكل</button>${Object.entries(SECTORS).map(([k,v])=>`<button class="fchip" aria-pressed="${f.sector===k}" data-a="sector" data-p="${k}">${v}</button>`).join('')}</div>
+  <div class="card tbl-wrap"><table><thead><tr><th>القناة</th><th class="hide-m">المنصات</th><th>المرحلة</th><th>الحالة</th><th class="hide-m">الجاهزية</th><th class="hide-m">الصحة</th><th class="hide-m">المشتركون</th></tr></thead><tbody>`+
+  (rows.length?rows.map(c=>{const h=health(c,d);return `<tr class="click" data-a="open" data-p="${esc(c.id)}"><td><div class="row" style="flex-wrap:nowrap"><span class="avatar">${esc(c.name.trim().charAt(0))}</span><div><b>${esc(c.name)}</b><div class="meta">${esc(SECTORS[c.sector]||'')} - ${esc(c.lang)}</div></div></div></td><td class="hide-m">${(c.platforms||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join(' ')}</td><td>${esc(PHASE[c.phase])}</td><td>${tag(c.status)}</td><td class="hide-m"><div class="row" style="flex-wrap:nowrap;min-width:110px"><div class="bar"><i style="width:${readiness(c)}%"></i></div><span class="meta">${fmt(readiness(c))}%</span></div></td><td class="hide-m">${h===null?'<span class="meta">—</span>':tag(hcls(h),fmt(h))}</td><td class="hide-m">${fmt(c.subs)}</td></tr>`}).join(''):`<tr><td colspan="7">${empty('tv','لا توجد نتائج','جرّب تغيير البحث أو الفلاتر.')}</td></tr>`)+`</tbody></table></div>`;
+}
+function pipeline(d){
+  const items=d.pipeline||[];
+  return `<div class="row" style="margin-bottom:14px"><input id="pt" placeholder="فكرة جديدة" style="min-width:220px"><select id="pc">${d.channels.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="btn gold" data-a="addpl">${ic('plus')} أضف إلى خط الإنتاج</button></div>
+  <div class="kan">${STAGES.map((s,si)=>{const its=items.filter(x=>x.stage===si);return `<div class="col"><h3><b>${s}</b><span class="tag">${fmt(its.length)}</span></h3>${its.map(x=>{const c=byId(d.channels,x.channel);return `<div class="kc"><b>${esc(x.title)}</b><div class="meta">${esc(c?c.name:'—')}</div><div class="row" style="justify-content:space-between"><div class="row"><button class="btn ghost sm" ${si===STAGES.length-1?'disabled':''} data-a="plnext" data-p="${esc(x.id)}">تقدم</button><button class="btn ghost sm" ${si===0?'disabled':''} data-a="plprev" data-p="${esc(x.id)}">رجوع</button></div><button class="ib" style="width:28px;height:28px;border-radius:9px" data-a="pldel" data-p="${esc(x.id)}" aria-label="أرشفة الفكرة" title="أرشفة مع إمكانية الاستعادة">${ic('trash')}</button></div></div>`}).join('')||'<div class="meta" style="padding:8px">فارغ</div>'}</div>`}).join('')}</div>
+  ${(d.archivedPipeline||[]).length?`<details class="card pad" style="margin-top:14px"><summary>الأفكار المؤرشفة (${fmt(d.archivedPipeline.length)})</summary><ul class="list">${d.archivedPipeline.map(x=>`<li><div style="flex:1"><b>${esc(x.title)}</b><div class="meta">${esc(x.channel||'قناة غير نشطة')} · ${esc(x.status)} · ${esc(x.archivedAt||'')}</div></div><button class="btn ghost sm" data-a="plrestore" data-p="${esc(x.id)}">استعادة</button></li>`).join('')}</ul></details>`:''}
+  ${items.length?'':'<div style="margin-top:14px">'+previewBtn+'</div>'}`;
+}
+function library(d){
+  const items=d.videos||[];
+  if(!items.length)return `<div class="card">${empty('tv','مكتبة الفيديو فارغة','ستظهر الفيديوهات والمقاطع ومعاينات الإنتاج هنا بعد حفظها في المشروع.',previewBtn)}</div>`;
+  const states={queued:'في الطابور',scripting:'كتابة السكريبت',producing:'قيد الإنتاج',awaiting_approval:'بانتظار الموافقة',approved:'معتمد',publishing:'قيد النشر',published:'منشور',rejected:'مرفوض',failed:'فشل'};
+  const motions={zoom_in:'تقريب للداخل',zoom_out:'ابتعاد',pan_left:'تحريك لليسار',pan_right:'تحريك لليمين',pan_up:'تحريك للأعلى',pan_down:'تحريك للأسفل',drift:'حركة انسيابية'};
+  const transitions={cut:'قطع مباشر',crossfade:'تلاشي متداخل'};
+  return `<div class="grid">${items.map(v=>{const failedQc=['qc_failed','needs_revision'].includes(v.qcStatus);const qcLabel={qc_failed:'فشل فحص الجودة',needs_revision:'يحتاج مراجعة',awaiting_approval:'اجتاز الفحص'}[v.qcStatus]||'غير متاح';return `<article class="card pad"><div class="row" style="justify-content:space-between"><div><h3>${esc(v.title)}</h3><div class="meta">${esc(v.channelName||v.channel)} · ${v.format==='short'?'قصير':'طويل'} · ${Math.round(v.duration||0)} ثانية · ${fmt(v.sceneCount||0)} مشاهد</div></div>${tag(v.status,states[v.status]||v.status)}</div><div class="meta">آخر تحديث: ${esc(v.updatedAt||'—')}${v.publishedAt?' · النشر: '+esc(v.publishedAt):''}${v.qcScore?' · تقييم الجودة: '+esc(v.qcScore)+'/100':''}</div><div class="row" style="margin-top:6px">${tag(failedQc?'bad':v.qcStatus==='awaiting_approval'?'ok':'',qcLabel)}</div>${failedQc?`<div class="meta">تقرير الفحص الحالي لا يجتاز شروط الجودة: ${(v.qcReasons||[]).slice(0,4).map(esc).join(' · ')||'راجع تقرير QC.'}</div>`:''}${v.previewUrl?`<video controls preload="metadata" playsinline style="width:100%;max-height:360px;margin-top:10px;border-radius:12px;background:#111" src="${esc(v.previewUrl)}">تعذر تشغيل المعاينة</video>`:''}<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-a="loadScenes" data-p="${esc(v.id)}">عرض السكريبت وتوجيه المشاهد</button></div><div id="video-scenes-${esc(v.id)}" class="grid" style="margin-top:10px"></div></article>`}).join('')}</div>`;
+}
+function calendar(d){
+  const now=new Date(),diff=(now.getDay()+1)%7,start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-diff+weekOff*7);
+  const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const days=[...Array(7)].map((_,i)=>new Date(start.getFullYear(),start.getMonth(),start.getDate()+i));
+  const rng=days[0].getDate()+'/'+(days[0].getMonth()+1)+' - '+days[6].getDate()+'/'+(days[6].getMonth()+1);
+  return `<div class="row" style="margin-bottom:14px;justify-content:space-between"><div class="row"><button class="btn ghost sm" data-a="week" data-p="1">الأسبوع التالي</button><b>${rng}</b><button class="btn ghost sm" data-a="week" data-p="-1">الأسبوع السابق</button>${weekOff?'<button class="btn ghost sm" data-a="week" data-p="0">اليوم</button>':''}</div><button class="btn gold" data-a="addsc" data-p="">${ic('plus')} جدولة فيديو</button></div>
+  <div class="cal">${days.map(dt=>{const k=dkey(dt);const ev=(d.posts||[]).filter(p=>String(p.at).slice(0,10)===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+   return `<div class="day ${k===dkey(now)?'today':''}"><h3><b>${names[dt.getDay()]} ${dt.getDate()}</b><button class="ib" style="width:26px;height:26px;border-radius:8px" data-a="addsc" data-p="${k}" aria-label="جدولة">${ic('plus')}</button></h3>${ev.map(p=>{const c=byId(d.channels,p.channel),tm=p.at?new Date(p.at).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—';const state={scheduled:'مجدول',cancelled:'ملغي',published:'منشور',failed:'فشل النشر',unknown:'نتيجة غير مؤكدة',assisted:'يتطلب إكمالًا يدويًا',pending:'قيد المعالجة'}[p.status]||p.status;return `<div class="ev"><b>${esc(p.title)}</b><span class="meta">${tm} - ${esc(c?c.name:'')} - ${esc(p.platform||'')}</span><span class="meta">${esc(state)}${p.privacy?' · '+esc(p.privacy):''}</span>${p.status==='scheduled'?`<button class="btn ghost sm" data-a="cancelSchedule" data-p="${esc(p.id)}">إلغاء الموعد</button>`:''}${p.url?`<a class="btn ghost sm" href="${esc(p.url)}" target="_blank" rel="noopener">فتح المنشور</a>`:''}${p.status==='failed'?`<div class="meta">${esc(p.error||'تعذر النشر')}</div><button class="btn ghost sm" data-a="retryPublish" data-p="${esc(p.videoId)}" data-platform="${esc(p.platformCode)}">إعادة المحاولة</button>`:''}${p.status==='unknown'?'<div class="meta">تحقق من المنصة قبل أي إجراء؛ لا تعاود النشر لتجنب التكرار.</div>':''}${p.status==='assisted'&&p.error?`<div class="meta">${esc(p.error)}</div>`:''}</div>`}).join('')||'<div class="meta">لا شيء</div>'}</div>`}).join('')}</div>
+  ${(d.posts||[]).length?'':'<div style="margin-top:14px">'+previewBtn+'</div>'}`;
+}
+function approvals(d){
+  const a=d.approvals||[];
+  if(!a.length)return `<div class="card">${empty('check','لا شيء ينتظر موافقتك','عندما يجهز فيديو، يرسله workflow الموافقة إلى تيليجرام ويظهر هنا أيضًا لتوافق أو ترفض.',previewBtn)}</div>`;
+  const labels={youtube:'YouTube',facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',telegram:'Telegram',x:'X',reddit:'Reddit',pinterest:'Pinterest'};
+  const setup={youtube:'yt',facebook:'meta',instagram:'meta',tiktok:'tt',telegram:'tg'};
+  const requiresAccount=new Set(Object.keys(setup));
+  const categoryNames={hook:'الخطاف',visual_consistency:'اتساق الصور',image_quality:'جودة الصور',script_content:'المحتوى',pacing_montage:'الإيقاع والمونتاج',audio_mix:'مزيج الصوت'};
+  const quality=x=>{
+    const score=x.qcScore==null?'غير متاح':`${esc(x.qcScore)}/100`;
+    const coverage=Number(x.qcCoverage);
+    const coverageText=Number.isFinite(coverage)?`${Math.round(coverage*100)}%`:'غير متاحة';
+    const cats=x.qcCategories||{};
+    const scores=Object.entries(categoryNames).filter(([k])=>cats[k]!=null).map(([k,label])=>`<span class="pill">${label}: ${esc(cats[k])}</span>`).join(' ');
+    const ev=x.qcEvidence||{};
+    const sampling=x.qcSampling||{};
+    const samplingCount=Number(sampling.images_reviewed),sceneCount=Number(sampling.scene_count),samplingRatio=Number(sampling.visual_scene_coverage);
+    const samplingText=Number.isFinite(samplingCount)&&Number.isFinite(sceneCount)&&sceneCount>0?`<div class="meta" style="margin-top:8px"><b>تغطية فحص الصور:</b> ${samplingCount} من ${sceneCount} مشاهد (${Number.isFinite(samplingRatio)?Math.round(samplingRatio*100):Math.round(samplingCount/sceneCount*100)}%)</div>`:'';
+    const visual=ev.visual?`<div class="meta" style="margin-top:8px"><b>مراجعة الصور:</b> ${esc(ev.visual)}</div>`:'';
+    const script=ev.script?`<div class="meta" style="margin-top:8px"><b>مراجعة السكريبت:</b> ${esc(ev.script)}</div>`:'';
+    const findings=Array.isArray(ev.scene_findings)&&ev.scene_findings.length?`<div class="meta" style="margin-top:8px"><b>ملاحظات المشاهد:</b><ul>${ev.scene_findings.slice(0,8).map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:'';
+    const flags=Array.isArray(ev.fact_check_flags)&&ev.fact_check_flags.length?`<div class="meta" style="margin-top:8px"><b>ادعاءات تحتاج مصادر:</b><ul>${ev.fact_check_flags.slice(0,8).map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:'';
+    return `<details class="meta" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><summary style="cursor:pointer">تفاصيل الجودة: ${score} · تغطية التقييم ${coverageText}</summary><div class="row" style="margin-top:10px">${scores||'<span>لا تتوفر درجات تفصيلية</span>'}</div>${samplingText}${visual}${script}${findings}${flags}</details>`;
+  };
+  return `<div class="card"><ul class="list">${a.map(x=>{const c=byId(d.channels,x.channel),targets=x.publishPlatforms||[];return `<li style="display:block"><div><b>${esc(x.title)}</b><div class="meta">${esc(c?c.name:'')} - ${esc(x.created||'')} - فحص الجودة: ${esc(x.qcStatus||'غير متاح')}</div></div>${quality(x)}<video controls preload="metadata" playsinline style="width:100%;max-height:420px;margin:12px 0;border-radius:12px;background:#111" src="${esc(x.previewUrl||'')}">تعذر تشغيل المعاينة</video><div class="row"><button class="btn ghost sm" data-a="appr" data-p="${esc(x.id)}" data-d="approve">اعتماد فقط</button><button class="btn ghost sm" data-a="appr" data-p="${esc(x.id)}" data-d="reject">ارفض</button>${targets.map(p=>{const state=(S.platformConnections[p]||{}),code=c?.code||c?.id,linked=(state.accounts||[]).includes(code),stale=(state.stale||[]).includes(code);if(requiresAccount.has(p)&&!linked)return `<span class="row" style="gap:5px"><button class="btn sm" disabled title="${stale?'أعد ربط الحساب أولاً':'اربط الحساب أولاً'}">${stale?'إعادة الربط مطلوبة':'الربط مطلوب'}</button><button class="btn ghost sm" data-a="int" data-p="${setup[p]}">إعداد ${esc(labels[p]||p)}</button></span>`;const verb=['x','reddit','pinterest'].includes(p)?'اعتماد وتجهيز منشور لـ ':'اعتماد ونشر إلى ';return `<button class="btn sm" data-a="approvepublish" data-p="${esc(x.id)}" data-platform="${esc(p)}">${verb}${esc(labels[p]||p)}</button>`}).join('')}</div><div class="meta" style="margin-top:8px">النشر إلى YouTube مضبوط على عام والجمهور غير موجّه للأطفال. TikTok يرسل الفيديو إلى صندوق التطبيق لإكمال النشر يدويًا، وتُجهّز منشورات X وReddit وPinterest للنشر اليدوي.</div></li>`}).join('')}</ul></div>`;
+}
+function analytics(d){
+  const an=d.analytics;
+  if(!an||!an.total||!an.total.length)return `<div class="card">${empty('chart','لا توجد تحليلات بعد','لا توجد سجلات تحليلات محفوظة في قاعدة البيانات حتى الآن.',previewBtn)}</div>`;
+  const n=Math.min(range,an.total.length),vals=an.total.slice(-n),labs=an.labels.slice(-n);
+  const sum=vals.reduce((a,b)=>a+b,0),half=Math.floor(n/2),first=vals.slice(0,half).reduce((a,b)=>a+b,0)||1,second=vals.slice(half).reduce((a,b)=>a+b,0),ch=Math.round((second-first)/first*100);
+  const rank=d.channels.filter(c=>c.views7d!==null).sort((a,b)=>b.views7d-a.views7d).slice(0,10),mx=rank[0]?rank[0].views7d:1;
+  const sec=Object.entries(SECTORS).map(([k,v])=>[v,d.channels.filter(c=>c.sector===k).reduce((s,c)=>s+(Number(c.views7d)||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const smx=sec[0]?sec[0][1]:1;
+  return `<div class="row" style="margin-bottom:14px"><div class="chips">${[7,14,30].map(r=>`<button class="fchip" aria-pressed="${range===r}" data-a="range" data-p="${r}">${r} يوم</button>`).join('')}</div></div>
+  <div class="grid g4" style="margin-bottom:16px"><div class="card kpi"><div class="meta">إجمالي المشاهدات</div><div class="v">${fmt(sum)}</div><div class="meta ${ch>=0?'up':'down'}">${ch>=0?'+':''}${ch}% عن النصف الأول من الفترة</div></div>
+  <div class="card kpi"><div class="meta">متوسط يومي</div><div class="v">${fmt(Math.round(sum/n))}</div></div>
+  <div class="card kpi"><div class="meta">أعلى يوم</div><div class="v">${fmt(Math.max(...vals))}</div></div>
+  <div class="card kpi"><div class="meta">إجمالي المشتركين</div><div class="v">${fmt(d.channels.reduce((s,c)=>s+(Number(c.subs)||0),0))}</div></div></div>
+  <div class="card pad" style="margin-bottom:16px"><h2>المشاهدات اليومية لكل القنوات</h2>${lineChart(vals,labs)}</div>
+  <div class="grid g2"><div class="card pad"><h2>أفضل القنوات (7 أيام)</h2>${rank.map(c=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b><span class="meta">${fmt(c.views7d)}</span></div><div class="bar"><i style="width:${c.views7d/mx*100}%"></i></div></div>`).join('')||'<div class="meta">—</div>'}</div>
+  <div class="card pad"><h2>حسب القطاع</h2>${sec.map(([n2,v])=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${esc(n2)}</b><span class="meta">${fmt(v)}</span></div><div class="bar ok"><i style="width:${v/smx*100}%"></i></div></div>`).join('')||'<div class="meta">—</div>'}</div></div>`;
+}
+function trends(d){
+  const t=d.trends||[];
+  if(!t.length)return `<div class="card">${empty('trend','لا توجد ترندات بعد','اربط vidIQ ثم شغّل workflow تحليل الترندات.',previewBtn)}</div>`;
+  return `<div class="card"><ul class="list">${t.map((x,i)=>`<li><div style="flex:1"><b>${esc(x.topic)}</b><div class="meta">${esc(x.platform)} - ${esc(x.sector)}</div></div><div class="row" style="flex-wrap:nowrap;min-width:230px"><div class="bar"><i style="width:${Math.min(100,Number(x.score)||0)}%"></i></div><b>${fmt(x.score)}</b><button class="btn ghost sm" data-a="idea" data-p="${i}">حوّلها لفيديو</button></div></li>`).join('')}</ul></div>`;
+}
+function inbox(d){
+  const m=d.messages||[];
+  if(!m.length)return `<div class="card">${empty('inbox','لا توجد رسائل','ستظهر هنا عند تخزين تعليقات YouTube في قاعدة البيانات.',previewBtn)}</div>`;
+  return `<div class="card"><ul class="list">${m.map((x,i)=>`<li><div><div class="meta">${esc(x.platform)} - ${esc(x.channel||'')} - ${esc(x.from)} - ${esc(x.time)}</div><div>${esc(x.text)}</div></div>${x.replied?tag('ok','تم الرد'):`<button class="btn gold sm" data-a="reply" data-p="${i}">اقترح رد</button>`}</li>`).join('')}</ul></div>`;
+}
+function workflows(d){
+  return `<div class="card"><ul class="list">${d.workflows.map(w=>{const chs=d.channels.filter(c=>c.workflow===w.id);const workflowHealth=w.status==='ok'?(w.active?'نشط':'سليم'):w.active?'نشط · يحتاج فحص':'متوقف';
+   return `<li><div style="flex:1"><div class="row"><b>${esc(w.name)}</b><span class="tag">${esc(w.type)}</span></div><div class="meta">${esc(w.desc||'')}</div><div class="meta">الجدولة: ${esc(w.schedule||'—')} - آخر تشغيل: ${esc(w.last||'لم يصل بعد')} ${w.lastStatus?'- '+esc(w.lastStatus):''}</div><div class="meta">القنوات: ${chs.length?esc(chs.map(c=>c.name).join('، ')):'—'} - ${fmt(w.nodes||0)} عقدة</div></div><div style="display:grid;gap:6px;justify-items:end">${tag(w.status,workflowHealth)}${w.canRun&&w.active?`<button class="btn gold sm" data-a="run" data-p="${esc(w.id)}">تشغيل الآن</button>`:'<span class="meta">'+(w.canRun?'فعّل الـ workflow في n8n أولًا':'تشغيل يدوي غير متاح')+'</span>'}</div></li>`}).join('')||'<li class="meta">تعذر جلب قائمة n8n الحية</li>'}</ul></div>
+  <div class="card pad" style="margin-top:16px"><b>التشغيل اليدوي</b><div class="meta">التشغيل يمر عبر الخادم إلى n8n، ومفاتيح الخدمة لا تظهر في المتصفح.</div></div>`;
+}
+function integrations(d){
+  const center=S.integrationCenter||{},providers=center.providers||[],connections=center.connections||[],channels=center.channels||[];
+  const cats=[...new Set(d.integrations.map(i=>i.cat))],pr=priorities(d);
+  return `<div class="grid" style="gap:20px">
+  <div class="card pad"><div class="row" style="justify-content:space-between"><div><h2>مركز التكاملات والحسابات</h2><p class="meta">إدارة الحسابات مركزياً ثم إسنادها للقنوات. المفاتيح تُحفظ مشفرة في الخادم ولا تُعرض مرة أخرى.</p></div>${center.canManage?'<button class="btn gold" data-a="newConnection">إضافة اتصال</button>':''}</div>
+  ${center.canManage?`<form id="connectionForm" class="grid g2" style="margin-top:14px"><label>المنصة أو المزود<select name="providerCode" required>${providers.map(p=>`<option value="${esc(p.code)}">${esc(p.name)}</option>`).join('')}</select></label><label>اسم الحساب<input name="accountName" required maxlength="160" placeholder="مثال: قناة Little Hearts World"></label><label>طريقة الربط<select name="authMethod"><option value="oauth">OAuth</option><option value="api_key">API Key / Token</option><option value="manual">يدوي / داخلي</option></select></label><label>معرّف الحساب (اختياري)<input name="externalAccountId" maxlength="200"></label><label>الصلاحيات المطلوبة، افصل بينها بفاصلة<input name="permissions" maxlength="500" placeholder="video.upload, analytics.read"></label><label>انتهاء صلاحية التوكن (اختياري)<input name="tokenExpiresAt" type="date"></label><label id="connectionSecretField" style="grid-column:1/-1">المفتاح أو التوكن<input name="secret" type="password" autocomplete="new-password" maxlength="12000" placeholder="يُرسل مباشرة للخادم ويُشفّر"></label><div id="connectionSecretNote" class="meta" style="grid-column:1/-1">الحفظ لا يعني أن المنصة منحت صلاحية OAuth. اختبر الاتصال بعد حفظ بيانات الاعتماد.</div><button class="btn" type="submit">حفظ الاتصال</button></form>`:''}
+  ${center.canManage?`<div class="row" style="margin-top:16px"><b>YouTube OAuth</b><select id="ytOAuthChannel"><option value="">اختر القناة لربط حساب YouTube</option>${channels.map(ch=>`<option value="${esc(ch.code)}">${esc(ch.name)}</option>`).join('')}</select><button class="btn ghost" data-a="youtubeOAuth">ربط عبر Google</button><span class="meta">بعد موافقة Google، يُحفظ الاتصال المشفر ويُسند للقناة تلقائيًا.</span></div>`:''}
+  ${connections.length?`<div class="grid" style="gap:10px;margin-top:16px">${connections.map(c=>`<article class="card pad"><div class="row" style="justify-content:space-between"><div><b>${esc(c.providerName)} · ${esc(c.accountName)}</b><div class="meta">${esc(c.externalAccountId||'')} · ${c.hasCredentials?'بيانات اعتماد مشفرة محفوظة':'بانتظار بيانات الاعتماد'} · ${c.tokenExpiresAt?'ينتهي '+esc(c.tokenExpiresAt):''} · ${c.lastTestedAt?'آخر فحص '+esc(c.lastTestedAt):'لم يُفحص'}</div></div>${tag(c.status,c.status==='connected'?'متصل':c.status==='error'?'خطأ':c.status==='expired'?'منتهي':c.status==='disabled'?'معطل':'بانتظار الإعداد')}</div>${c.expiryWarning?'<div class="meta">تنبيه: اقترب انتهاء صلاحية التوكن خلال 7 أيام.</div>':''}${c.lastError?`<p class="meta">${esc(c.lastError)}</p>`:''}<div class="row" style="margin-top:9px">${c.providerCode==='tiktok'&&c.authMethod==='oauth'?`<button class="btn gold sm" data-a="connectTikTok" data-p="${c.id}">${c.status==='connected'?'تجديد تفويض TikTok':'ربط TikTok عبر OAuth'}</button>`:''}${c.providerCode==='reddit'&&c.authMethod==='oauth'?`<button class="btn gold sm" data-a="connectReddit" data-p="${c.id}">${c.status==='connected'?'تجديد تفويض Reddit':'ربط Reddit عبر OAuth'}</button>`:''}${c.providerCode==='pinterest'&&c.authMethod==='oauth'?`<button class="btn gold sm" data-a="connectPinterest" data-p="${c.id}">${c.status==='connected'?'تجديد تفويض Pinterest':'ربط Pinterest عبر OAuth'}</button>`:''}<button class="btn ghost sm" data-a="testConnection" data-p="${c.id}">اختبار الاتصال</button><button class="btn ghost sm" data-a="editConnection" data-p="${c.id}">تعديل</button><button class="btn ghost sm" data-a="toggleConnection" data-p="${c.id}" data-enabled="${c.isEnabled}">${c.isEnabled?'تعطيل':'إعادة تفعيل'}</button><select data-assign-select="${c.id}"><option value="">اختر قناة للإسناد</option>${channels.map(ch=>`<option value="${esc(ch.code)}">${esc(ch.name)}</option>`).join('')}</select><select data-mode-select="${c.id}"><option value="approval">بموافقة بشرية</option><option value="manual">يدوي</option></select><select data-privacy-select="${c.id}"><option value="public">عام</option></select><select data-audience-select="${c.id}"><option value="general">جمهور عام غير موجّه للأطفال</option></select><button class="btn ghost sm" data-a="assignConnection" data-p="${c.id}">إسناد</button>${c.assignments.map(a=>`<span class="tag">${esc(a.channelName)} · ${esc(a.publishMode==='approval'?'بموافقة':a.publishMode==='manual'?'يدوي':'تلقائي')} · ${esc(a.privacy==='public'?'عام':a.privacy==='unlisted'?'غير مدرج':'خاص')} <button aria-label="فصل الحساب عن القناة" data-a="unassignConnection" data-p="${c.id}" data-channel="${esc(a.channelCode)}">×</button></span>`).join('')}</div><div class="meta" style="margin-top:8px">الصلاحيات: ${esc((c.permissions||[]).join('، ')||'غير محددة')} · النشر التلقائي متوقف ويتطلب موافقة بشرية.</div>${c.operations?.length?`<details><summary class="meta">سجل آخر العمليات</summary><ul class="meta">${c.operations.map(op=>`<li>${esc(op.action)} · ${esc(op.createdAt)}</li>`).join('')}</ul></details>`:''}</article>`).join('')}</div>`:empty('plug','لا توجد حسابات مركزية محفوظة','أضف اتصالاً لإدارته وإسناده إلى قناة.')}
+  </div>
+  <div class="banner"><span>الحسابات المرتبطة سابقًا تظهر أدناه كرصد للحالة. ربط OAuth الفعلي لبعض المنصات ما زال يحتاج تطبيق المطور وموافقة المنصة.</span></div>
+  ${pr.length?`<div class="banner"><span>الأولوية الآن: ${pr.slice(0,3).map(x=>esc(x.i.name)).join('، ')}</span></div>`:''}
+  ${cats.map(cat=>`<div><div class="sec-h">${esc(cat)}</div><div class="grid" style="gap:10px">${d.integrations.filter(i=>i.cat===cat).map(i=>{const [l,k]=INT_ST[i.status]||INT_ST.none;const used=d.channels.filter(c=>(c.tools||[]).includes(i.id)).length;
+   return `<details class="int" id="int-${esc(i.id)}"><summary><div><b>${esc(i.name)}</b><div class="meta">${esc(i.purpose)} - تستخدمه ${fmt(used)} قناة</div></div>${tag(k,l)}</summary><div class="body"><p class="meta" style="margin-top:10px">داخل n8n: ${esc(i.n8n)}</p><ol>${i.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="row"><button class="btn ghost sm" data-a="test" data-p="${esc(i.id)}">فحص الخدمات الداخلية</button></div></div></details>`}).join('')}</div></div>`).join('')}</div>`;
+}
+function data(d){
+  return `<div class="card tbl-wrap"><table><thead><tr><th>البيان</th><th>أين يُحفظ</th><th class="hide-m">يحتوي على</th><th class="hide-m">من يحدّثه</th><th class="hide-m">من يستخدمه</th></tr></thead><tbody>${d.datasets.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.where)}</td><td class="hide-m">${esc(x.holds)}</td><td class="hide-m">${esc(x.by)}</td><td class="hide-m">${esc(x.used)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function activity(d){
+  const ev=d.events||[],al=alerts(d);
+  return `<div class="grid g2"><div class="card"><div class="pad" style="padding-bottom:6px"><h2>تنبيهات ذكية</h2></div>${al.length?`<ul class="list">${al.map(a=>`<li><div style="display:flex;gap:10px;align-items:center"><span class="sd ${a.lv}"></span><span>${esc(a.t)}</span></div><button class="btn ghost sm" data-a="${a.go[0]}" data-p="${esc(a.go[1])}">فتح</button></li>`).join('')}</ul>`:empty('check','لا توجد تنبيهات','')}</div>
+  <div class="card"><div class="pad" style="padding-bottom:6px"><h2>سجل الأحداث</h2></div>${ev.length?`<ul class="list">${ev.map(e=>`<li><div style="display:flex;gap:10px"><span class="sd ${esc(e.level)}" style="margin-top:8px"></span><div><div>${esc(e.text)}</div><div class="meta">${esc(e.source||'')} - ${esc(e.time||'')}</div></div></div></li>`).join('')}</ul>`:empty('bell','لا توجد أحداث','ستظهر هنا الأخطاء المسجلة في قاعدة البيانات.',previewBtn)}</div></div>`;
+}
+function settings(d){
+  const th=store.get('theme')||'auto';
+  return `<div class="grid g2"><div class="card pad"><h2>حالة الاتصال</h2><p class="meta">لوحة التحكم تتصل بالـBackend من نفس الموقع. لا تضع مفاتيح API أو كلمات مرور في المتصفح.</p><div class="row"><button class="btn" data-a="refreshdata">اختبار وتحديث الاتصال</button></div></div>
+  <div class="card pad"><h2>المظهر والبيانات</h2><div class="chips" style="margin-bottom:14px">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,v])=>`<button class="fchip" aria-pressed="${th===k}" data-a="theme" data-p="${k}">${v}</button>`).join('')}</div>
+  <div class="row"><button class="btn ghost" data-a="preview">${previewOn?'إيقاف المعاينة':'معاينة بيانات تجريبية'}</button><button class="btn ghost" data-a="exp">تصدير البيانات المعروضة</button></div><p class="meta" style="margin-top:12px">تُحفظ إعدادات المظهر محليًا فقط. بيانات القنوات والأفكار مصدرها قاعدة البيانات.</p></div></div>`;
+}
+function agents(d){
+  const state={queued:'بانتظار التنفيذ',running:'قيد التنفيذ',completed:'مكتملة',failed:'تعذرت',blocked:'متوقفة حتى تفعيل الذكاء الاصطناعي'};
+  return `<div class="grid" style="gap:16px">
+    <div class="banner"><span>${d.agentAiReady?'المحادثة والوكلاء متصلون بالنموذج المحلي. صلاحياتهم محصورة في أدوات المشروع المعتمدة.':'النموذج المحلي غير متصل حالياً؛ يمكن عرض بيانات الحالة، وتبقى المحادثة الذكية متوقفة حتى عودة الخدمة.'} التغييرات والتشغيل والنشر تمر عبر أدوات محددة وتدقيق وموافقات.</span></div>
+    <div class="grid g2">${d.agents.map(a=>`<article class="card pad"><div class="row" style="justify-content:space-between"><h2>${esc(a.name)}</h2>${tag(d.agentAiReady?'ok':'planned',d.agentAiReady?'متصل':'غير متصل')}</div><p>${esc(a.role)}</p><div class="meta">المهام: تحليل بيانات المشروع وتقديم توصيات. التشغيل عبر n8n متاح للمسارات المسموحة؛ النشر يحتاج الموافقة وفحص الجودة.</div>${d.canManageAgents?`<button class="btn ghost sm" data-a="selectAgent" data-p="${esc(a.id)}">تكليف بمهمة</button>`:''}</article>`).join('')}</div>
+    ${d.canManageAgents?`<div class="card pad"><h2>تكليف موظف</h2><label for="agentSelect">الموظف</label><select id="agentSelect">${d.agents.map(a=>`<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.role)}</option>`).join('')}</select><label for="agentTaskText">المهمة المطلوبة</label><textarea id="agentTaskText" maxlength="1200" placeholder="مثال: حلل القنوات النشطة وحدد أهم ثلاث خطوات تشغيلية تالية." rows="3" style="width:100%"></textarea><div class="row" style="margin-top:10px"><button class="btn gold" data-a="assignAgent">إرسال المهمة</button><span class="meta">تُحفظ المهمة وينفذها الموظف بالنموذج المحلي وبيانات المشروع المتاحة. التعديل والنشر يمران بموافقات النظام.</span></div></div>`:''}
+    <div class="card"><div class="pad"><h2>المهام وسجل الفريق</h2></div>${d.agentTasks.length?`<ul class="list">${d.agentTasks.map(t=>{const a=byId(d.agents,t.agentId);return `<li style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(a?.name||t.agentId)}</b>${tag(t.status,state[t.status]||t.status)}</div><p>${esc(t.task)}</p>${t.result?`<details><summary>عرض نتيجة الموظف</summary><p style="white-space:pre-wrap">${esc(t.result)}</p></details>`:''}${t.status==='queued'&&d.canManageAgents?`<button class="btn gold sm" data-a="runAgent" data-p="${esc(t.id)}">${d.agentAiReady?'تشغيل الموظف الذكي':'النموذج غير متصل'}</button>`:''}<div class="meta">تاريخ التكليف: ${esc(t.createdAt||'')}</div></li>`}).join('')}</ul>`:empty('chat','لا توجد مهام بعد',d.canManageAgents?'اختر موظفاً واكتب أول مهمة للفريق.':'لا توجد مهام مسجلة حتى الآن.')}</div>
+  </div>`;
+}
+
+/* ============ نوافذ القناة والجدولة ============ */
+function openChannel(id){
+  const f=$('#chForm');
+  const platforms=(selected=[])=>PLATFORM_OPTIONS.map(([code,label])=>`<label class="check"><input type="checkbox" name="platform_codes" value="${code}" ${selected.includes(code)?'checked':''}> ${label}</label>`).join('');
+  if(!id){
+    f.innerHTML=`<h2>إضافة قناة</h2><p class="meta">تُنشأ القناة كمسودة غير مفعّلة. إعداد النشر عام، وتصنيف الجمهور عام وغير موجّه للأطفال، مع موافقة بشرية قبل النشر.</p>
+      <label>رمز القناة</label><input name="code" required pattern="[a-z0-9][a-z0-9_-]{1,39}" maxlength="40" placeholder="مثال: travel_ar">
+      <label>رمز العلامة (لربط اللغات تحت علامة واحدة)</label><input name="brand_code" maxlength="40" placeholder="مثال: travel">
+      <label>اسم القناة</label><input name="name" required maxlength="160">
+      <label>اللغة</label><select name="language"><option value="ar">العربية</option><option value="en">English</option></select>
+      <label>المجال</label><select name="sector">${Object.entries(SECTORS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+      <label>صوت التعليق</label><input name="tts_voice" required maxlength="120" value="ar-EG-SalmaNeural">
+      <label>وصف المجال</label><textarea name="topic_desc" rows="3" maxlength="1000"></textarea>
+      <label>Connect Platforms · اختر المنصات أو تخطَّ الربط الآن</label><div class="checks">${platforms(['youtube'])}</div>
+      <div id="createPlatformAccounts" class="grid" style="gap:8px;margin-top:10px"></div>
+      <p class="meta">يمكن تخطي الربط الآن. للحسابات المتصلة والمؤهلة على Facebook وInstagram وTikTok، اختر الحساب هنا لإسناده تلقائيًا بإعداد عام وموافقة بشرية. لإضافة حساب جديد أو ربط YouTube عبر OAuth، استخدم مركز التكاملات ثم عدّل القناة.</p>
+      <button class="btn ghost sm" type="button" id="newChannelIntegration">إضافة أو ربط حساب من مركز التكاملات</button>
+      <div class="row" style="margin-top:16px"><button class="btn" value="save">إنشاء المسودة</button><button class="btn ghost" type="button" id="closeCh">إغلاق</button></div>`;
+    f.elements.language.onchange=()=>{f.elements.tts_voice.value=f.elements.language.value==='en'?'en-US-JennyNeural':'ar-EG-SalmaNeural'};
+    const updateAccountChoices=()=>{
+      const selected=[...f.querySelectorAll('input[name="platform_codes"]:checked')].map(el=>el.value);
+      const providers=['facebook','instagram','tiktok'].filter(code=>selected.includes(code));
+      const connections=(S.integrationCenter?.connections||[]).filter(c=>providers.includes(c.providerCode)&&c.status==='connected'&&c.isEnabled&&c.hasCredentials);
+      const labels={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok'};
+      const host=$('#createPlatformAccounts');
+      host.innerHTML=providers.length?providers.map(code=>{const accounts=connections.filter(c=>c.providerCode===code);return `<div class="card pad"><b>${labels[code]}</b>${accounts.length?accounts.map(c=>`<label class="check"><input type="checkbox" name="connection_ids" value="${c.id}" data-account-provider="${code}"> ${esc(c.accountName)} · ${esc(c.externalAccountId||'حساب متصل')}</label>`).join(''):'<div class="meta">لا يوجد حساب متصل مؤهل. يمكنك متابعة إنشاء القناة وربطه لاحقًا من مركز التكاملات.</div>'}</div>`}).join(''):'<div class="meta">اختر Facebook أو Instagram أو TikTok لإسناد حساب متصل أثناء إنشاء القناة. ربط YouTube يتم عبر OAuth بعد إنشاء المسودة.</div>';
+      host.querySelectorAll('input[data-account-provider]').forEach(el=>el.addEventListener('change',()=>{if(el.checked)host.querySelectorAll(`input[data-account-provider="${el.dataset.accountProvider}"]`).forEach(other=>{if(other!==el)other.checked=false})}));
+    };
+    f.querySelectorAll('input[name="platform_codes"]').forEach(el=>el.addEventListener('change',updateAccountChoices));
+    updateAccountChoices();
+    $('#newChannelIntegration').onclick=()=>{ $('#chDlg').close(); go('integrations'); };
+    $('#closeCh').onclick=()=>$('#chDlg').close();
+    f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const codes=fd.getAll('platform_codes'),connectionIds=fd.getAll('connection_ids').map(Number),code=String(fd.get('code')||'').trim().toLowerCase();try{await post('/channel',{channel:{action:'create',code,brand_code:String(fd.get('brand_code')||'').trim().toLowerCase(),name:String(fd.get('name')||'').trim(),language:String(fd.get('language')||'ar'),sector:String(fd.get('sector')||'life'),tts_voice:String(fd.get('tts_voice')||'').trim(),topic_desc:String(fd.get('topic_desc')||'').trim(),platform_codes:codes,connection_ids:connectionIds,made_for_kids:false}});$('#chDlg').close();await loadData(true);openChannel(code);toast('أُنشئت المسودة بإعداد الموافقة البشرية والإسنادات المختارة')}catch(_){}};
+    $('#chDlg').showModal();return;
+  }
+  const c=byId(S.channels,id);if(!c)return;
+  const code=c.code||c.id, states=S.platformConnections||{};
+  const connectTargets={youtube:['yt','YouTube'],facebook:['meta','Facebook'],instagram:['meta','Instagram'],tiktok:['tt','TikTok'],x:['x','X'],reddit:['rd','Reddit'],pinterest:['pin','Pinterest'],telegram:['tg','Telegram']};
+  const platformRows=(c.platform_codes||[]).map(platform=>{
+    const accounts=(states[platform]||{}).accounts||[],stale=(states[platform]||{}).stale||[];
+    const linked=accounts.includes(code)||stale.includes(code),expired=stale.includes(code);
+    const [integration,label]=connectTargets[platform]||['yt',platform];
+    const state=expired?'يحتاج إعادة ربط':linked?'متصل':'غير مربوط';
+    const centralPlatforms=['facebook','instagram','tiktok'];
+    const allCentral=(S.integrationCenter?.connections||[]).filter(x=>x.providerCode===platform);
+    const centralAccounts=allCentral.filter(x=>x.status==='connected'&&x.isEnabled&&x.hasCredentials);
+    const currentCentral=allCentral.find(x=>(x.assignments||[]).some(a=>a.channelCode===code));
+    const choices=[...centralAccounts];if(currentCentral&&!choices.some(x=>x.id===currentCentral.id))choices.push(currentCentral);
+    const centralControl=centralPlatforms.includes(platform)?`<div class="row" style="margin:7px 0"><select id="channel-account-${esc(platform)}"><option value="">${centralAccounts.length?'بدون حساب مسند':'لا يوجد حساب مؤهل'}</option>${choices.map(x=>`<option value="${x.id}" ${currentCentral?.id===x.id?'selected':''}>${esc(x.accountName)} · ${esc(x.externalAccountId||'')}${x.status!=='connected'?' · '+esc(x.status):''}</option>`).join('')}</select><button class="btn ghost sm" type="button" data-a="channelAccount" data-p="${esc(platform)}" data-channel="${esc(code)}">${currentCentral?'تغيير / فصل الحساب':'إسناد الحساب'}</button><button class="btn ghost sm" type="button" data-a="go" data-p="integrations">إدارة الحسابات</button></div>`:'';
+    const action=platform==='youtube'
+      ?`<button class="btn ghost sm" type="button" data-a="go" data-p="integrations">${expired?'إعادة الربط':linked?'تبديل حساب YouTube':'ربط الحساب'} من مركز التكاملات</button>`
+      :`<button class="btn ghost sm" type="button" data-a="int" data-p="${integration}">${linked?'إدارة الاتصال':'خطوات الربط'}</button>`;
+    return `<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><div><b>${esc(label)}</b><div class="meta">${state}${platform==='tiktok'?' · قد يتطلب النشر اليدوي من التطبيق':''}</div></div>${action}</div>${centralControl}</div>`;
+  }).join('')||'<div class="meta">اختر المنصات المطلوبة ثم احفظ القناة لعرض أزرار الربط هنا.</div>';
+  f.innerHTML=`<h2>${esc(c.name)}</h2><p class="meta">${esc(code)} · ${esc(c.lang||'')} · ${esc(c.brand_code||'')}</p><div class="card pad" style="margin:12px 0"><b>ربط الحسابات والنشر</b>${platformRows}<p class="meta" style="margin-bottom:10px">زر YouTube يبدأ تسجيل الدخول الآمن. لبقية المنصات افتح خطوات الربط لمعرفة الإعداد المطلوب. أزرار النشر تظهر في صفحة الموافقات بعد تجهيز الفيديو وربط الحساب.</p><button class="btn gold sm" type="button" data-a="go" data-p="approvals">الانتقال إلى الموافقات والنشر</button></div><label>اسم القناة</label><input name="name" value="${esc(c.name)}" required maxlength="160"><label>صوت التعليق</label><input name="tts_voice" value="${esc(c.tts_voice||'')}" maxlength="120"><label>المنصات المطلوبة</label><div class="checks">${platforms(c.platform_codes||[])}</div><p class="meta">تحديد المنصة يضيفها إلى إعدادات القناة. يجب حفظ القناة وربط حساب المنصة قبل أن يكون النشر متاحًا.</p><div class="row" style="margin-top:16px"><button class="btn" value="save">حفظ</button><button class="btn ghost" type="button" id="archiveCh">${c.status==='planned'?'تفعيل القناة':'إيقاف القناة وأرشفتها'}</button><button class="btn ghost" type="button" id="closeCh">إغلاق</button></div>`;
+  $('#closeCh').onclick=()=>$('#chDlg').close();
+  $('#archiveCh').onclick=async()=>{const action=c.status==='planned'?'activate':'archive';const msg=action==='archive'?'سيؤدي هذا إلى إيقاف القناة مع الاحتفاظ ببياناتها وسجلها. هل تريد المتابعة؟':'هل تريد تفعيل القناة؟ ستظل الموافقات البشرية مطلوبة قبل النشر.';if(!confirm(msg))return;try{await post('/channel',{channel:{action,code:c.code||c.id}});$('#chDlg').close();toast(action==='archive'?'أُوقفت القناة مع الاحتفاظ بسجلها':'تم تفعيل القناة')}catch(_){}};
+  f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const codes=fd.getAll('platform_codes');try{await post('/channel',{channel:{action:'update',id:c.id,name:String(fd.get('name')||'').trim(),tts_voice:String(fd.get('tts_voice')||'').trim(),platform_codes:codes}});$('#chDlg').close();toast('تم حفظ بيانات القناة');}catch(_){}};
+  $('#chDlg').showModal();
+}
+
+function openSchedule(day){
+  const candidates=S.scheduleCandidates||[];
+  if(!candidates.length){toast('لا توجد فيديوهات معتمدة واجتازت QC ومربوطة بحساب عام لجدولتها.');return}
+  const f=$('#scForm'),label={youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'};
+  const min=new Date(Date.now()+2*60*1000),suggested=day?new Date(`${day}T12:00`):new Date(Date.now()+60*60*1000);
+  const initial=suggested>min?suggested:new Date(Date.now()+60*60*1000),pad=n=>String(n).padStart(2,'0');
+  const localValue=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  f.innerHTML=`<h2>جدولة نشر فيديو</h2><p class="meta">تظهر هنا الفيديوهات التي اجتازت QC واعتمدتها. سيُنشر الفيديو علناً في الموعد المحدد، ويمكن إلغاء الموعد قبل التنفيذ.</p><label>الفيديو والقناة</label><select name="videoId" required>${candidates.map(v=>`<option value="${esc(v.id)}">${esc(v.title)} · ${esc(v.channelName)}</option>`).join('')}</select><label>المنصة</label><select name="platform" required></select><label>موعد النشر حسب توقيت جهازك</label><input name="scheduledAt" type="datetime-local" min="${localValue(min)}" value="${localValue(initial)}" required><div class="row" style="margin-top:16px"><button class="btn gold" type="submit">حفظ الموعد</button><button class="btn ghost" type="button" id="closeSchedule">إغلاق</button></div>`;
+  const videoSelect=f.elements.videoId,platformSelect=f.elements.platform;
+  const updatePlatforms=()=>{const v=candidates.find(x=>x.id===videoSelect.value);platformSelect.innerHTML=(v?.platforms||[]).map(p=>`<option value="${esc(p)}">${esc(label[p]||p)}</option>`).join('')};
+  videoSelect.onchange=updatePlatforms;updatePlatforms();
+  $('#closeSchedule').onclick=()=>$('#scDlg').close();
+  f.onsubmit=async e=>{e.preventDefault();const fd=new FormData(f);const scheduledAt=new Date(String(fd.get('scheduledAt')));if(scheduledAt<new Date(Date.now()+2*60*1000)){toast('اختر موعداً بعد دقيقتين على الأقل');return}try{await api('/schedule',{method:'POST',body:JSON.stringify({videoId:String(fd.get('videoId')),platform:String(fd.get('platform')),scheduledAt:scheduledAt.toISOString()})});$('#scDlg').close();await loadData(true);go('calendar');toast('حُفظ الموعد؛ سينفذ النشر بعد حلوله')}catch(err){toast('تعذرت الجدولة: '+err.message)}};
+  $('#scDlg').showModal();
+}
+
+/* ============ لوحة الأوامر ============ */
+let palItems=[],palIdx=0;
+function palSource(){
+  const d=D(),out=[];
+  NAV.flatMap(g=>g[1]).forEach(([k,l])=>out.push({l:'صفحة: '+l,h:'',run:()=>go(k)}));
+  out.push({l:'فتح المساعد',h:'J',run:openChat},{l:'تحديث البيانات',h:'',run:()=>loadData(false)},{l:'تبديل المظهر',h:'',run:cycleTheme},{l:'إضافة قناة',h:'',run:()=>openChannel(null)},{l:'جدولة فيديو',h:'',run:()=>openSchedule('')},{l:previewOn?'إيقاف المعاينة':'معاينة ببيانات تجريبية',h:'',run:togglePreview});
+  d.channels.forEach(c=>out.push({l:'قناة: '+c.name,h:SECTORS[c.sector],run:()=>openChannel(c.id)}));
+  d.workflows.forEach(w=>out.push({l:'workflow: '+w.name,h:w.type,run:()=>go('workflows')}));
+  d.integrations.forEach(i=>out.push({l:'أداة: '+i.name,h:i.cat,run:()=>openInt(i.id)}));
+  return out;
+}
+function palRender(q){
+  q=q.trim().toLowerCase();palItems=palSource().filter(x=>!q||(x.l+' '+x.h).toLowerCase().includes(q)).slice(0,14);palIdx=0;
+  if(q&&!palItems.length)palItems=[{l:'اسأل المساعد: '+q,h:'',run:()=>{openChat();ask(q)}}];
+  else if(q)palItems.push({l:'اسأل المساعد: '+q,h:'',run:()=>{openChat();ask(q)}});
+  $('#pl').innerHTML=palItems.map((x,i)=>`<li data-i="${i}" aria-selected="${i===palIdx}"><span>${esc(x.l)}</span><small>${esc(x.h)}</small></li>`).join('');
+}
+function palSel(){[...$('#pl').children].forEach((li,i)=>li.setAttribute('aria-selected',i===palIdx));const s=$('#pl').children[palIdx];if(s)s.scrollIntoView({block:'nearest'})}
+function openPalette(){$('#pal').showModal();$('#pq').value='';palRender('');$('#pq').focus()}
+function runPal(i){const it=palItems[i];if(it){$('#pal').close();it.run()}}
+function openInt(id){go('integrations');setTimeout(()=>{const el=document.getElementById('int-'+id);if(el){el.open=true;el.scrollIntoView({block:'center'})}},30)}
+
+/* ============ الثيم والمعاينة ============ */
+function applyTheme(){const t=store.get('theme')||'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
+function cycleTheme(){const o=['auto','light','dark'],t=store.get('theme')||'auto';store.set('theme',o[(o.indexOf(t)+1)%3]);applyTheme();render();toast('المظهر: '+({auto:'تلقائي',light:'فاتح',dark:'داكن'}[store.get('theme')]))}
+function togglePreview(){previewOn=!previewOn;render()}
+
+/* ============ المساعد ============ */
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/^- (.+)$/gm,'• $1').replace(/\n/g,'<br>');
+function bubble(text,who,persist=true){
+  const el=document.createElement('div');el.className='m '+who;
+  if(who==='ai'){el.innerHTML=md(text)+'<button class="cp" data-a="copy">نسخ</button>';el.dataset.raw=text}else el.textContent=text;
+  $('#msgs').appendChild(el);$('#msgs').scrollTop=1e9;
+  if(persist&&who!=='sys'){chatLog.push({who,text});chatLog=chatLog.slice(-40);store.set('chatlog',JSON.stringify(chatLog))}
+}
+function typing(on){const o=$('#typing');if(on&&!o){const d=document.createElement('div');d.id='typing';d.className='m ai typing';d.innerHTML='<i></i><i></i><i></i>';$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9}if(!on&&o)o.remove()}
+function ctx(extra){return Object.assign({view},extra||{})}
+function showAgentRoster(team,active=[]){
+  if(!Array.isArray(team)||!$('#agentRoster'))return;
+  const selected=new Set(active);
+  $('#agentRoster').innerHTML=team.map(a=>`<button type="button" class="agent-chip ${selected.has(a.id)?'active':''}" data-agent-id="${esc(a.id)}" title="اسأل ${esc(a.name)}: ${esc(a.role)}">${esc(a.name)}</button>`).join('');
+}
+async function ask(text,extra,path,payload){
+  text=text.trim();if(!text)return;
+  bubble(text,'me');$('#send').disabled=true;typing(true);
+  try{
+    const hist=chatLog.slice(-20).map(x=>({role:x.who==='me'?'user':'assistant',content:x.text}));
+    const reqBody=payload?{...payload,message:payload.message||text,history:payload.history||hist,session:sid(),context:payload.context||ctx(extra)}:{message:text,history:hist,session:sid(),context:ctx(extra)};
+    const res=await api(path||'/chat',{method:'POST',body:JSON.stringify(reqBody)});
+    if(res.team){
+      const selected=res.agent&&res.agent!=='project_manager'?[res.agent]:(res.delegatedAgents||[]);
+      const active=new Set(selected);
+      showAgentRoster(res.team,selected);
+      $('#chatState').textContent=res.agent&&res.agent!=='project_manager'?'تتحدث الآن مع '+(res.team.find(a=>a.id===res.agent)?.name||'وكيل متخصص'):active.size?'مدير المشروع · استشار: '+res.team.filter(a=>active.has(a.id)).map(a=>a.name).join('،'):'مدير المشروع · الوكلاء المحليون متاحون';
+    }
+    typing(false);bubble(res.reply||res.message||res.output||res.text||(res.checks?JSON.stringify(res.checks,null,2):'تم الاستلام.'),'ai');
+    (res.actions||[]).forEach(a=>{if(a.type==='go'&&TITLES[a.view])go(a.view);if(a.type==='open'&&byId(S.channels,a.channel))openChannel(a.channel);if(a.type==='toast')toast(a.text)});
+    if(res.refresh)loadData(true);
+  }catch(e){typing(false);bubble('تعذر تنفيذ الطلب: '+e.message,'sys',false)}
+  finally{$('#send').disabled=false}
+}
+const sid=()=>{let s=store.get('sid');if(!s){s='s'+Date.now().toString(36);store.set('sid',s)}return s};
+function openChat(){$('#chat').classList.add('open');setTimeout(()=>$('#input').focus(),250)}
+function closeChat(){$('#chat').classList.remove('open');document.body.classList.remove('pinned')}
+const SUGG={overview:['حالة كل القنوات','ما أولوية الإطلاق اليوم؟','اعمل صيانة'],channels:['قارن أداء القنوات','أي قناة تحتاج تدخل؟'],pipeline:['اقترح 5 أفكار جديدة','ما المتأخر في خط الإنتاج؟'],calendar:['املأ جدول الأسبوع','اقترح أفضل أوقات النشر'],approvals:['لخّص ما ينتظر موافقتي'],analytics:['لماذا تغيرت المشاهدات؟','أفضل قناة هذا الأسبوع؟'],trends:['حدّث الترندات','أي ترند يناسب قناتي؟'],inbox:['راجع الرسائل','اقترح ردودًا'],workflows:['حالة الـ workflows','أصلح المتوقف'],integrations:['ما الذي ينقصني للبدء؟','ساعدني في ربط YouTube'],settings:['اختبر الاتصال'],data:['اشرح مصادر الداتا'],activity:['لخّص آخر الأحداث']};
+function renderSugg(){$('#sugg').innerHTML=(SUGG[view]||[]).map(t=>`<button data-a="sugg" data-p="${esc(t)}">${esc(t)}</button>`).join('')}
+
+/* ============ الأحداث ============ */
+const A={
+  go:p=>go(p),open:p=>openChannel(p),addch:()=>openChannel(null),addsc:p=>openSchedule(p),
+  view:p=>go(p),int:p=>openInt(p),
+  newConnection:()=>document.getElementById('connectionForm')?.scrollIntoView({behavior:'smooth',block:'center'}),
+  youtubeOAuth:()=>{const code=$('#ytOAuthChannel')?.value;if(!code){toast('اختر القناة أولاً');return}if(!['localhost','127.0.0.1'].includes(location.hostname)){toast('يجب فتح لوحة المشروع على نفس جهاز Worker لبدء OAuth الحالي');return}window.open(`http://localhost:8080/oauth/start?channel=${encodeURIComponent(code)}`,'_blank','noopener,noreferrer')},
+  testConnection:async p=>{try{const r=await api(`/integrations/connections/${p}/test`,{method:'POST',body:'{}'});await loadData(true);toast(r.message||'تم اختبار الاتصال')}catch(e){toast('تعذر اختبار الاتصال: '+e.message)}},
+  loadScenes:async(p,el)=>{const box=document.getElementById(`video-scenes-${p}`);if(!box)return;el.disabled=true;el.textContent='جارٍ تحميل المشاهد…';try{const r=await api(`/videos/${encodeURIComponent(p)}/scenes`);const moves={zoom_in:'تقريب للداخل',zoom_out:'ابتعاد',pan_left:'تحريك لليسار',pan_right:'تحريك لليمين',pan_up:'تحريك للأعلى',pan_down:'تحريك للأسفل',drift:'حركة انسيابية'},transitions={cut:'قطع مباشر',crossfade:'تلاشي متداخل'};box.innerHTML=(r.scenes||[]).map(s=>`<section class="card pad"><b>المشهد ${fmt(s.index)} · ${Number(s.duration||0).toFixed(1)} ث</b><p>${esc(s.narration||'')}</p><div class="meta">الصورة: ${esc(s.visualPrompt||'—')}</div><div class="meta">الشخصيات: ${esc((s.characters||[]).join('، ')||'—')} · حركة الكاميرا: ${esc(moves[s.cameraMovement]||s.cameraMovement||'—')} · الانتقال: ${esc(transitions[s.transition]||s.transition||'—')} · نمط الصوت: ${esc(s.voiceStyle||'—')}${s.emphasis?' · لقطة تأكيد':''}</div>${s.caption?`<div class="meta">التسمية: ${esc(s.caption)}</div>`:''}${s.vfx?`<div class="meta">VFX: ${esc(s.vfx)}</div>`:''}${s.musicCue?`<div class="meta">الموسيقى: ${esc(s.musicCue)}</div>`:''}${s.sfx?`<div class="meta">المؤثر: ${esc(s.sfx)}</div>`:''}</section>`).join('')||'<div class="meta">لا توجد مشاهد محفوظة لهذا الفيديو.</div>';el.textContent='تحديث تفاصيل المشاهد'}catch(e){box.textContent='تعذر تحميل تفاصيل المشاهد: '+e.message;toast('تعذر تحميل المشاهد')}finally{el.disabled=false}},
+  editConnection:async p=>{const item=(S.integrationCenter.connections||[]).find(x=>String(x.id)===String(p));if(!item)return;const accountName=prompt('اسم الحساب',item.accountName);if(accountName===null)return;const secret=['youtube','ollama'].includes(item.providerCode)?null:prompt('مفتاح أو توكن جديد (اتركه فارغاً للاحتفاظ بالحالي)');if(secret===null&&!['youtube','ollama'].includes(item.providerCode))return;const perms=prompt('الصلاحيات مفصولة بفاصلة',(item.permissions||[]).join(', '));if(perms===null)return;try{await api(`/integrations/connections/${p}`,{method:'PATCH',body:JSON.stringify({accountName:accountName.trim(),...(secret?{secret}:{}),permissions:perms.split(',').map(x=>x.trim()).filter(Boolean)})});await loadData(true);go('integrations');toast('تم تحديث الاتصال')}catch(e){toast('تعذر تعديل الاتصال: '+e.message)}},
+  toggleConnection:async(p,el)=>{const item=(S.integrationCenter.connections||[]).find(x=>String(x.id)===String(p));if(!item)return;try{await api(`/integrations/connections/${p}`,{method:'PATCH',body:JSON.stringify({isEnabled:!item.isEnabled})});await loadData(true);toast(item.isEnabled?'تم تعطيل الاتصال':'تم تفعيل الاتصال')}catch(e){toast('تعذر تحديث الاتصال: '+e.message)}},
+  assignConnection:async p=>{const sel=document.querySelector(`[data-assign-select="${CSS.escape(String(p))}"]`),channelCode=sel?.value;if(!channelCode){toast('اختر قناة أولاً');return}const val=suffix=>document.querySelector(`[data-${suffix}-select="${CSS.escape(String(p))}"]`)?.value;try{await api(`/integrations/connections/${p}/assignment`,{method:'PUT',body:JSON.stringify({channelCode,publishMode:val('mode')||'approval',privacy:val('privacy')||'public',audience:val('audience')||'general',analyticsEnabled:true})});await loadData(true);go('integrations');toast('تم إسناد الحساب بالإعدادات المختارة')}catch(e){toast('تعذر إسناد الحساب: '+e.message)}},
+  unassignConnection:async(p,el)=>{try{await api(`/integrations/connections/${p}/assignment/${encodeURIComponent(el.dataset.channel)}`,{method:'DELETE'});await loadData(true);go('integrations');toast('تم فصل الحساب عن القناة')}catch(e){toast('تعذر فصل الحساب: '+e.message)}},
+  connectTikTok:async(p)=>{const w=window.open('about:blank','empire_tiktok_oauth','width=620,height=760');if(!w){toast('اسمح بفتح النافذة المنبثقة لبدء الربط');return}try{const result=await api('/integrations/oauth/tiktok/start',{method:'POST',body:JSON.stringify({connectionId:Number(p)})});w.location=result.authorizationUrl}catch(e){w.close();toast('تعذر بدء ربط TikTok: '+e.message)}},
+  connectReddit:async(p)=>{const w=window.open('about:blank','empire_reddit_oauth','width=620,height=760');if(!w){toast('اسمح بفتح النافذة المنبثقة لبدء الربط');return}try{const result=await api('/integrations/oauth/reddit/start',{method:'POST',body:JSON.stringify({connectionId:Number(p)})});w.location=result.authorizationUrl}catch(e){w.close();toast('تعذر بدء ربط Reddit: '+e.message)}},
+  connectPinterest:async(p)=>{const w=window.open('about:blank','empire_pinterest_oauth','width=620,height=760');if(!w){toast('اسمح بفتح النافذة المنبثقة لبدء الربط');return}try{const result=await api('/integrations/oauth/pinterest/start',{method:'POST',body:JSON.stringify({connectionId:Number(p)})});w.location=result.authorizationUrl}catch(e){w.close();toast('تعذر بدء ربط Pinterest: '+e.message)}},
+  channelAccount:async(p,el)=>{const code=el.dataset.channel,select=$(`#channel-account-${CSS.escape(p)}`),connectionId=select?.value?Number(select.value):null;try{await api(`/integrations/channels/${encodeURIComponent(code)}/platform/${encodeURIComponent(p)}`,{method:'PUT',body:JSON.stringify({connectionId,publishMode:'approval',analyticsEnabled:true})});await loadData(true);openChannel(code);toast(connectionId?'تم إسناد الحساب للقناة بموافقة بشرية ونشر عام':'تم فصل الحساب عن القناة')}catch(e){toast('تعذر تحديث ربط القناة: '+e.message)}},
+  sector:p=>{filter.sector=p;render()},range:p=>{range=Number(p);render()},week:p=>{weekOff=p==='0'?0:weekOff+Number(p);render()},
+  preview:()=>togglePreview(),
+  theme:p=>{store.set('theme',p);applyTheme();render()},
+  refreshdata:()=>loadData(false),
+  addpl:async()=>{const t=$('#pt').value.trim();if(!t)return;const it={channel:$('#pc').value,title:t,stage:0,format:'short'};try{await post('/pipeline',{item:it});$('#pt').value='';toast('تمت إضافة الفكرة')}catch(_){}},
+  plnext:async p=>{const it=byId(S.pipeline,p);if(it&&it.stage<4){try{await post('/pipeline',{item:{...it,stage:it.stage+1}})}catch(_){}}},
+  plprev:async p=>{const it=byId(S.pipeline,p);if(it&&it.stage>0){try{await post('/pipeline',{item:{...it,stage:it.stage-1}})}catch(_){}}},
+  pldel:async p=>{const it=byId(S.pipeline,p);if(!it||!confirm(`أرشفة الفكرة «${it.title}»؟ ستبقى محفوظة ويمكن استعادتها. لن يؤثر ذلك على فيديوهات مكتملة.`))return;try{await api(`/pipeline/${encodeURIComponent(p)}`,{method:'DELETE'});await loadData(true);go('pipeline');toast('تمت أرشفة الفكرة')}catch(e){toast('تعذرت الأرشفة: '+e.message)}},
+  plrestore:async p=>{try{await api(`/pipeline/${encodeURIComponent(p)}/restore`,{method:'POST',body:JSON.stringify({})});await loadData(true);go('pipeline');toast('تمت استعادة الفكرة')}catch(e){toast('تعذرت الاستعادة: '+e.message)}},
+  appr:async(p,el)=>{const dec=el.dataset.d;try{await post('/approve',{id:p,decision:dec});toast(dec==='approve'?'تمت الموافقة':'تم الرفض')}catch(_){}},
+  approvepublish:async(p,el)=>{const platform=el.dataset.platform,label=({youtube:'YouTube',facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',telegram:'Telegram',x:'X',reddit:'Reddit',pinterest:'Pinterest'})[platform]||platform;if(!confirm(`سيتم اعتماد الفيديو ثم إرسال أمر النشر إلى ${label}. هل تريد المتابعة؟`))return;el.disabled=true;try{await api('/approve',{method:'POST',body:JSON.stringify({id:p,decision:'approve'})});const result=await api('/publish',{method:'POST',body:JSON.stringify({id:p,platform})});await loadData(true);toast(result.message+(result.url?' · '+result.url:''));if(result.text)alert(result.text)}catch(e){toast('تعذر النشر: '+e.message);await loadData(true)}finally{el.disabled=false}},
+  retryPublish:async(p,el)=>{const platform=el.dataset.platform,label=({youtube:'YouTube',facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',telegram:'Telegram',x:'X',reddit:'Reddit',pinterest:'Pinterest'})[platform]||platform;if(!confirm(`إعادة محاولة نشر الفيديو على ${label}؟`))return;el.disabled=true;try{const result=await api('/publish',{method:'POST',body:JSON.stringify({id:p,platform})});await loadData(true);toast(result.message+(result.url?' · '+result.url:''))}catch(e){toast('تعذرت إعادة المحاولة: '+e.message);await loadData(true)}finally{el.disabled=false}},
+  cancelSchedule:async(p)=>{if(!confirm('إلغاء موعد النشر؟ لن يُرسل الفيديو بعد ذلك.'))return;try{await api(`/schedule/${encodeURIComponent(p)}`,{method:'DELETE'});await loadData(true);go('calendar');toast('أُلغي موعد النشر')}catch(e){toast('تعذر إلغاء الموعد: '+e.message)}},
+  idea:p=>{const x=D().trends[p];openChat();ask('حوّل هذا الترند إلى فكرة فيديو مع عنوان ووصف: '+x.topic)},
+  reply:p=>{const m=D().messages[p];openChat();ask('اقترح رد مناسب على هذه الرسالة من '+m.platform+': '+m.text)},
+  run:p=>{const w=byId(S.workflows,p);openChat();ask('شغّل الـ workflow: '+w.name,null,'/run',{workflowId:w.id})},
+  test:p=>{const i=byId(S.integrations,p);openChat();ask('افحص الخدمات الداخلية',null,'/test',{integrationId:i.id})},
+  askint:p=>{const i=byId(S.integrations,p);openChat();ask('ساعدني خطوة بخطوة في ربط '+i.name+' مع n8n')},
+  sugg:p=>ask(p),
+  selectAgent:p=>{$('#agentSelect').value=p;$('#agentTaskText').focus()},
+  assignAgent:async()=>{const agentId=$('#agentSelect').value,task=$('#agentTaskText').value.trim();if(!task){toast('اكتب المهمة أولاً');return}try{await api('/agent-tasks',{method:'POST',body:JSON.stringify({agentId,task})});$('#agentTaskText').value='';await loadData(true);go('agents');toast('تم تكليف الموظف وحفظ المهمة')}catch(e){toast('تعذر حفظ المهمة: '+e.message)}},
+  runAgent:async(p,el)=>{el.disabled=true;try{await api('/agent-tasks/'+encodeURIComponent(p)+'/run',{method:'POST',body:JSON.stringify({})});await loadData(true);go('agents');toast('اكتملت المهمة وحُفظت النتيجة')}catch(e){await loadData(true);go('agents');toast('تعذر تشغيل المهمة: '+e.message)}},
+  copy:(p,el)=>{const m=el.closest('.m');navigator.clipboard&&navigator.clipboard.writeText(m.dataset.raw||'').then(()=>toast('تم النسخ'))},
+  exp:()=>{const b=new Blob([JSON.stringify({channels:S.channels,workflows:S.workflows,integrations:S.integrations,datasets:S.datasets,pipeline:S.pipeline,posts:S.posts},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='registry.json';a.click()},
+  imp:()=>toast('استيراد بيانات القنوات من ملفات محلية غير متاح؛ قاعدة البيانات هي المصدر الأساسي.'),
+  reset:()=>toast('إعادة ضبط قاعدة البيانات غير متاحة من الواجهة.')
+};
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='connectionForm')return;
+  e.preventDefault();const form=e.target,fd=new FormData(form),body=Object.fromEntries(fd.entries());body.permissions=(body.permissions||'').split(',').map(x=>x.trim()).filter(Boolean);if(!body.tokenExpiresAt)delete body.tokenExpiresAt;
+  try{await api('/integrations/connections',{method:'POST',body:JSON.stringify(body)});form.reset();form.elements.providerCode.dispatchEvent(new Event('change',{bubbles:true}));await loadData(true);go('integrations');toast('تم حفظ الاتصال مشفراً على الخادم')}catch(err){toast('تعذر حفظ الاتصال: '+err.message)}
+});
+document.addEventListener('change',e=>{
+  if(e.target.name!=='providerCode')return;
+  const local=e.target.value==='ollama',field=document.getElementById('connectionSecretField'),note=document.getElementById('connectionSecretNote');
+  const requirements={facebook:'أدخل بيانات صفحة Facebook المصرح بها بصيغة JSON، أوصلها بعد حفظ الاتصال.',instagram:'أدخل بيانات حساب Instagram الاحترافي بصيغة JSON، أوصلها بعد حفظ الاتصال.',tiktok:'سيتم ربط الحساب بتفويض TikTok OAuth من الخادم. يحتاج ذلك إعداد تطبيق TikTok وعنوان HTTPS ثابت مسجل في بوابة المطور.',reddit:'سيتم ربط الحساب بتفويض Reddit OAuth من الخادم. يحتاج ذلك إعداد تطبيق Reddit وموافقة Data API عند طلبها؛ النشر سيبقى يدوياً بعد مراجعة قواعد المجتمع.',pinterest:'سيتم ربط الحساب بتفويض Pinterest OAuth من الخادم. يحتاج ذلك إعداد تطبيق Pinterest وعنوان HTTPS ثابت وصلاحيات boards/pins معتمدة.',ollama:'خدمة Ollama تعمل محلياً داخل المشروع ولا تحتاج إلى مفتاح أو توكن. بعد الحفظ اضغط «اختبار الاتصال» للتحقق من توفر النموذج.'};
+  if(note)note.textContent=requirements[e.target.value]||'الحفظ لا يعني أن المنصة منحت صلاحية OAuth. اختبر الاتصال بعد حفظ بيانات الاعتماد.';
+  const method=document.querySelector('#connectionForm [name="authMethod"]');if(method)method.value=local?'manual':['youtube','facebook','instagram','tiktok','reddit','pinterest'].includes(e.target.value)?'oauth':'api_key';
+  if(field)field.hidden=local||(['tiktok','reddit','pinterest'].includes(e.target.value)&&method?.value==='oauth');
+});
+document.addEventListener('change',e=>{if(e.target.name!=='authMethod')return;const p=document.querySelector('#connectionForm [name="providerCode"]')?.value,field=document.getElementById('connectionSecretField');if(field)field.hidden=p==='ollama'||(['tiktok','reddit','pinterest'].includes(p)&&e.target.value==='oauth')});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='integration-oauth-result'||!['tiktok','reddit','pinterest'].includes(e.data?.provider))return;loadData(true);go('integrations');const name=({tiktok:'TikTok',reddit:'Reddit',pinterest:'Pinterest'})[e.data.provider];toast(e.data.status==='connected'?`تم ربط حساب ${name} بنجاح`:e.data.status==='denied'?`تم إلغاء تفويض ${name}`:`تعذر ربط ${name}؛ راجع إعدادات التطبيق والصلاحيات`)});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.tagName==='SELECT')return;
+  const f=A[t.dataset.a];if(f){e.stopPropagation();f(t.dataset.p,t)}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='ft'){filter.status=t.value;render()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){filter.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('keydown',e=>{
+  const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}
+  else if(!inField&&e.key==='/'){e.preventDefault();openPalette()}
+  else if(!inField&&e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey){openChat()}
+});
+$('#pq').addEventListener('input',e=>palRender(e.target.value));
+$('#pq').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();palIdx=Math.min(palItems.length-1,palIdx+1);palSel()}
+  if(e.key==='ArrowUp'){e.preventDefault();palIdx=Math.max(0,palIdx-1);palSel()}
+  if(e.key==='Enter'){e.preventDefault();runPal(palIdx)}
+});
+$('#pl').addEventListener('click',e=>{const li=e.target.closest('li');if(li)runPal(Number(li.dataset.i))});
+$('#pal').addEventListener('click',e=>{if(e.target===$('#pal'))$('#pal').close()});
+$('#send').onclick=()=>{const i=$('#input');const v=i.value;i.value='';ask(v)};
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#send').click()}});
+ $('#agentRoster').addEventListener('click',e=>{const b=e.target.closest('[data-agent-id]');if(!b)return;const a=(S.agents||[]).find(x=>x.id===b.dataset.agentId);if(!a)return;const q=a.id==='project_manager'?'راجع بيانات المشروع الفعلية وأعطني الأولويات.':`راجع بيانات المشروع الفعلية بصفتك ${a.name} (${a.role})، وأعطني تحليلك وتوصيتك.`;openChat();ask(q,null,'/chat',{agentId:a.id})});
+ $('#chatB').onclick=()=>$('#chat').classList.contains('open')?closeChat():openChat();
+$('#chatX').onclick=closeChat;
+$('#pinB').onclick=()=>{document.body.classList.toggle('pinned');openChat()};
+$('#clearB').onclick=()=>{chatLog=[];store.set('chatlog','[]');$('#msgs').innerHTML='';welcome()};
+$('#refresh').onclick=()=>loadData(false);
+$('#logoutB').onclick=async()=>{try{await api('/auth/logout',{method:'POST'});location.replace('/login/')}catch(e){toast('تعذر تسجيل الخروج: '+e.message)}};
+$('#themeB').onclick=cycleTheme;
+$('#searchB').onclick=openPalette;
+$('#connB').onclick=()=>go('settings');
+$('#menuB').onclick=()=>{$('#sidebar').classList.add('open');$('#scrim').classList.add('show')};
+$('#scrim').onclick=()=>{$('#sidebar').classList.remove('open');$('#scrim').classList.remove('show')};
+
+function welcome(){bubble('أهلًا بك في AI Media Empire. أستطيع مساعدتك في فهم بيانات اللوحة واقتراح الأفكار. شغّل الـ workflows من قسم التشغيل بعد تفعيلها في n8n.','ai',false)}
+/* ============ تشغيل ============ */
+$('#menuB').innerHTML=ic('menu');$('#si').innerHTML=ic('search');$('#refresh').innerHTML=ic('refresh');$('#themeB').innerHTML=ic('moon');$('#chi').innerHTML=ic('chat');
+$('#pinB').innerHTML=ic('pin');$('#clearB').innerHTML=ic('trash');$('#chatX').innerHTML=ic('x');
+applyTheme();
+if(chatLog.length)chatLog.forEach(m=>bubble(m.text,m.who,false));else welcome();
+schedule();loadData(true);
+</script>
+</body>
+</html>
+
+
+
+
+
